@@ -1,0 +1,3 @@
+trait,declared_build,input_rows,coordinate_ids,mapped_unique,unmapped_or_ambiguous,duplicate_rsid_rows_removed,usable_rows
+T2D,,16756962,0,0,0,0,16756962
+AoU Loneliness,GRCh38,8400044,8400044,4542475,3857569,0,4542475

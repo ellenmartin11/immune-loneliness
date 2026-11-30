@@ -1,0 +1,7 @@
+trait,path,coordinate_build,n_rows,n_rsid,n_coordinate_id,n_rows_with_chr_bp
+AoU Loneliness,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/UCLA_loneliness_scale_eur.tsv,GRCh38,8400044,0,8400044,8400044
+PanUKB Loneliness,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/005_Loneliness_isolation_PanUKB_clean.tsv.gz,GRCh37,22006717,22006717,0,22006717
+METAL Loneliness,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/loneliness_metal/Loneliness_PanUKB_AoU_METAL_combined.tsv.gz,GRCh38,8093893,0,8093893,8093893
+Triglycerides,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz,,6843842,6843842,0,0
+Depression,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz,,7139607,7139607,0,7139607
+Type 2 Diabetes,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz,,16756962,16756962,0,16756962

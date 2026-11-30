@@ -1,0 +1,504 @@
+---
+title: "MR Loneliness METAL"
+author: "Ellen Martin"
+date: "2026-11-24"
+output: html_document
+---
+
+## MR Results using Loneliness METAL (PanUKB + AoU)
+
+- results overall show that the most consistent effect is from Depression --> Loneliness, across PanUKB and AoU loneliness (and their meta-analyzed combination)
+- there is a lot of pleiotropy with the the metabolic exposures (T2D and Triglycerides), which requires sensitivity analyses as it weakens the interpretation of the IVW estimate
+- there is also significant heterogeneity
+- there may be tentative effects of Depression --> Triglycerides and Depression --> T2D.
+- but we need sensitivity analyses including:
+  - PRESSO (for outlier removal)
+  - MRLap (to account for sample overlap specifically with PanUKB Loneliness and Triglycerides)
+  - CAUSE (to account for overlap and see if the causal model fits better than the shared)
+  - LCV (more robust to false positives)
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(include = FALSE)
+input_rds <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_all_pair_results.rds"
+
+
+output_csv <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_Q_egger_summary.csv"
+
+pair_results <- readRDS(input_rds)
+
+
+```
+
+#### Plot 3 Forest Plots
+
+```{r eval=FALSE, include=FALSE}
+# Three TSMR forest plots (AoU, PanUKB, METAL loneliness)
+# colour = MR method; lighter/open points = relaxed 5e-6 threshold
+
+library(ggplot2)
+library(dplyr)
+
+d <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_main_results.csv",
+              stringsAsFactors = FALSE) %>%
+  filter(result_status == "completed", threshold == "stringent_5e8") %>%
+  mutate(
+    pair = paste(exposure, "\u2192", outcome),
+    method = factor(method,
+                    levels = c("Inverse variance weighted", "Weighted median",
+                               "Weighted mode", "MR Egger")),
+    est = b, lo = b - qnorm(0.975) * se, hi = b + qnorm(0.975) * se
+  )
+
+sources <- c("AoU Loneliness", "PanUKB Loneliness", "METAL Loneliness")
+
+method_cols <- c(
+  "Inverse variance weighted" = "#1B9E77",
+  "Weighted median"           = "#D95F02",
+  "Weighted mode"             = "#7570B3",
+  "MR Egger"                  = "#E7298A"
+)
+
+## ---- Egger intercept flags (p < 0.05 at either SNP threshold) ----------------
+qeg <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_Q_egger_summary.csv",
+                stringsAsFactors = FALSE)
+flagged <- qeg %>%
+  filter(test == "Egger intercept", p_value < 0.05) %>%
+  mutate(pair = paste(exposure, "\u2192", outcome)) %>%
+  pull(pair) %>%
+  unique()
+
+for (src in sources) {
+  # row order: loneliness bidirectional pairs adjacent (forward first),
+  # then all remaining pairs bidirectionally (T2D<->Dep, TG<->Dep, TG<->T2D)
+  outcomes <- c("Triglycerides", "Depression", "Type 2 Diabetes")
+  rows <- as.vector(t(cbind(paste(src, "\u2192", outcomes),
+                            paste(outcomes, "\u2192", src))))
+  rows <- c(rows,
+            "Type 2 Diabetes \u2192 Depression", "Depression \u2192 Type 2 Diabetes",
+            "Triglycerides \u2192 Depression", "Depression \u2192 Triglycerides",
+            "Triglycerides \u2192 Type 2 Diabetes", "Type 2 Diabetes \u2192 Triglycerides")
+
+  sub <- d %>%
+    filter(paste(exposure, "\u2192", outcome) %in% rows) %>%
+    mutate(
+      pair = factor(pair, levels = rev(rows)),
+      pair_lab = factor(ifelse(as.character(pair) %in% flagged,
+                               paste0(as.character(pair), "\u2020"),
+                               as.character(pair)),
+                        levels = rev(ifelse(rows %in% flagged,
+                                            paste0(rows, "\u2020"), rows)))
+    )
+
+  stopifnot(nrow(sub) == 48)
+
+  p <- ggplot(sub, aes(x = est, y = pair_lab, colour = method)) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+    geom_pointrange(aes(xmin = lo, xmax = hi),
+                    position = position_dodge2(width = 0.7, padding = 0.4),
+                    linewidth = 0.5, size = 0.5, fatten = 3.2) +
+    scale_colour_manual(values = method_cols, name = "MR method") +
+    guides(colour = guide_legend(order = 1, nrow = 1)) +
+    labs(
+      title = paste("Two-sample MR estimates:", src),
+      subtitle = "All tested directions, stringent SNP threshold (P < 5e-8)",
+      x = "MR effect estimate (b), with approximate 95% CI",
+      y = NULL,
+      caption = "\u2020 Significant MR-Egger intercept (p < 0.05): directional horizontal pleiotropy."
+    ) +
+    theme_bw(base_family = "Liberation Sans", base_size = 13) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold"),
+      legend.position = "bottom",
+      legend.box = "vertical",
+      plot.caption = element_text(size = 9, colour = "grey30")
+    )
+  
+  fname <- tolower(gsub(" ", "_", src))
+  ggsave(file.path("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/",
+                   paste0("forest_TSMR_", fname, ".svg")), p,
+         width = 10.5, height = 6.5)
+  ggsave(file.path("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/",
+                   paste0("forest_TSMR_", fname, ".png")), p,
+         width = 10.5, height = 6.5, dpi = 300)
+  cat("done:", fname, "\n")
+}
+
+
+
+```
+
+### Metal Loneliness 
+```{r eval=FALSE, include=FALSE}
+p
+```
+
+#### Extract Egger and Q Statistics
+```{r include=FALSE}
+library(data.table)
+
+
+
+sensitivity <- rbindlist(
+  lapply(pair_results, function(x) {
+    if (is.null(x$sensitivity)) return(NULL)
+    as.data.table(x$sensitivity)
+  }),
+  fill = TRUE
+)
+
+if (!nrow(sensitivity)) {
+  stop("No sensitivity results found in the RDS.")
+}
+
+# Keep completed tests; status rows for non-estimable tests have no statistics.
+if ("result_status" %in% names(sensitivity)) {
+  sensitivity <- sensitivity[result_status == "completed"]
+}
+
+q_results <- sensitivity[sensitivity == "Cochran Q"]
+egger_results <- sensitivity[sensitivity == "Egger intercept"]
+
+q_summary <- q_results[, .(
+  exposure,
+  outcome,
+  threshold,
+  test = "Cochran Q",
+  method = if ("method" %in% names(q_results)) as.character(method) else NA_character_,
+  nsnp = if ("nsnp" %in% names(q_results)) as.integer(nsnp) else NA_integer_,
+  estimate = NA_real_,
+  se = NA_real_,
+  statistic = as.numeric(Q),
+  df = as.numeric(Q_df),
+  p_value = as.numeric(Q_pval)
+)]
+
+egger_summary <- egger_results[, .(
+  exposure,
+  outcome,
+  threshold,
+  test = "Egger intercept",
+  method = NA_character_,
+  nsnp = if ("nsnp" %in% names(egger_results)) as.integer(nsnp) else NA_integer_,
+  estimate = as.numeric(egger_intercept),
+  se = as.numeric(se),
+  statistic = NA_real_,
+  df = NA_real_,
+  p_value = as.numeric(pval)
+)]
+
+summary_table <- rbindlist(
+  list(q_summary, egger_summary),
+  use.names = TRUE,
+  fill = TRUE
+)
+
+setorder(summary_table, threshold, exposure, outcome, test)
+fwrite(summary_table, output_csv)
+
+message("Saved: ", output_csv)
+```
+### Summary Table of MR Sensitivity Results
+
+#### Egger Intercept
+
+```{r echo=FALSE}
+knitr::kable(egger_summary)
+```
+#### Heterogeneity (Q) Summary
+
+```{r echo=FALSE}
+knitr::kable(q_summary)
+```
+### PRESSO Results 
+- read them in after cluster runs all 24 pairs, and plot outlier-adjusted IVW estimate on all three plots
+
+```{r generate summary csv, eval=FALSE, include=FALSE}
+library(data.table)
+
+# Combine per-pair MR-PRESSO RDS files and label them from the source MR object.
+project_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune"
+presso_dir <- file.path(project_dir, "results/two_sample_mr/presso_all_sources_5e8")
+pairs_rds <- file.path(
+  project_dir,
+  "results/two_sample_mr/bidirectional_all_sources/twosamplemr_all_pair_results.rds"
+)
+output_csv <- file.path(presso_dir, "mrpresso_all_sources_5e8_summary.csv")
+
+if (!dir.exists(presso_dir)) stop("Cannot find MR-PRESSO result folder: ", presso_dir)
+if (!file.exists(pairs_rds)) stop("Cannot find source MR results: ", pairs_rds)
+
+pair_results <- readRDS(pairs_rds)
+files <- list.files(
+  presso_dir,
+  pattern = "^mrpresso_stringent_5e8_[0-9]+\\.rds$",
+  full.names = TRUE
+)
+
+if (!length(files)) stop("No per-pair MR-PRESSO RDS files found in: ", presso_dir)
+if (length(files) != 24L) {
+  stop("Expected 24 per-pair MR-PRESSO results; found ", length(files),
+       ". Check the folder for missing or misnamed result RDS files.")
+}
+
+to_p_text <- function(x) {
+  if (is.null(x) || !length(x) || is.na(x[[1L]])) return(NA_character_)
+  as.character(x[[1L]])
+}
+
+to_p_num <- function(x) {
+  # Retain a useful numeric value for flags while preserving the printed p-value
+  # separately in the CSV (including values represented as '<1e-4').
+  z <- to_p_text(x)
+  if (is.na(z)) return(NA_real_)
+  z <- sub("^\\s*<\\s*", "", z)
+  suppressWarnings(as.numeric(z))
+}
+
+one_summary <- function(path) {
+  key <- sub("^mrpresso_(.*)\\.rds$", "\\1", basename(path))
+  if (!key %in% names(pair_results)) stop("No source MR comparison for result: ", key)
+  source_pair <- pair_results[[key]]
+  meta <- source_pair$status
+  if (is.null(meta) || !nrow(meta)) stop("Missing pair status metadata for: ", key)
+  fit <- readRDS(path)
+
+  main <- as.data.table(fit[["Main MR results"]])
+  presso <- fit[["MR-PRESSO results"]]
+  if (is.null(main) || !all(c("MR Analysis", "Causal Estimate", "Sd", "P-value") %in% names(main))) {
+    stop("Unexpected 'Main MR results' format in: ", basename(path))
+  }
+  raw <- main[`MR Analysis` == "Raw"]
+  corrected <- main[`MR Analysis` == "Outlier-corrected"]
+  global <- presso[["Global Test"]]
+  distortion <- presso[["Distortion Test"]]
+  outliers <- presso[["Outlier Test"]]
+
+  outlier_p <- if (!is.null(outliers) && "Pvalue" %in% names(outliers)) {
+    suppressWarnings(as.numeric(sub("^<\\s*", "", as.character(outliers$Pvalue))))
+  } else numeric()
+  valid_outlier_p <- outlier_p[is.finite(outlier_p)]
+  n_outliers <- if (length(valid_outlier_p)) sum(valid_outlier_p <= 0.05) else NA_integer_
+  
+    data.table(
+    pair_key = key,
+    exposure = as.character(meta$exposure[[1L]]),
+    outcome = as.character(meta$outcome[[1L]]),
+    threshold = as.character(meta$threshold[[1L]]),
+    p_threshold = as.numeric(meta$p_threshold[[1L]]),
+    n_harmonized = as.integer(meta$n_harmonized[[1L]]),
+    n_instruments_used = if (nrow(raw)) as.integer(nrow(raw)) else NA_integer_,
+    global_rss = if (!is.null(global$RSSobs)) as.numeric(global$RSSobs[[1L]]) else NA_real_,
+    global_p = to_p_text(global$Pvalue),
+    global_p_numeric = to_p_num(global$Pvalue),
+    n_outlier_snps_p_lt_0_05 = n_outliers,
+    min_outlier_test_p = if (length(valid_outlier_p)) min(valid_outlier_p) else NA_real_,
+    distortion_percent = if (!is.null(distortion$`Distortion Coefficient`)) {
+      as.numeric(distortion$`Distortion Coefficient`[[1L]])
+    } else NA_real_,
+    distortion_p = to_p_text(distortion$Pvalue),
+    distortion_p_numeric = to_p_num(distortion$Pvalue),
+    raw_ivw_b = if (nrow(raw)) as.numeric(raw$`Causal Estimate`[[1L]]) else NA_real_,
+    raw_ivw_se = if (nrow(raw)) as.numeric(raw$Sd[[1L]]) else NA_real_,
+    raw_ivw_p = if (nrow(raw)) to_p_text(raw$`P-value`) else NA_character_,
+    outlier_adjusted_ivw_b = if (nrow(corrected)) as.numeric(corrected$`Causal Estimate`[[1L]]) else NA_real_,
+    outlier_adjusted_ivw_se = if (nrow(corrected)) as.numeric(corrected$Sd[[1L]]) else NA_real_,
+    outlier_adjusted_ivw_p = if (nrow(corrected)) to_p_text(corrected$`P-value`) else NA_character_,
+    result_file = basename(path)
+  )
+}
+
+summary <- rbindlist(lapply(files, one_summary), fill = TRUE)
+setorder(summary, exposure, outcome)
+fwrite(summary, output_csv, na = "")
+message("Combined ", nrow(summary), " MR-PRESSO results: ", output_csv)
+```
+```{r read in data and regenerate forest pliot, include=FALSE}
+presso <- read.csv(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/presso_all_sources_5e8/mrpresso_all_sources_5e8_summary.csv",
+  stringsAsFactors = FALSE
+)
+```
+
+```{r plot forest plot with outlier adjusted IVW, echo=FALSE}
+library(ggplot2)
+library(dplyr)
+
+results_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources"
+
+# TwoSampleMR estimates at the stringent threshold.
+d <- read.csv(
+  file.path(results_dir, "twosamplemr_main_results.csv"),
+  stringsAsFactors = FALSE
+) %>%
+  filter(
+    result_status == "completed",
+    threshold == "stringent_5e8"
+  ) %>%
+  mutate(
+    pair = paste(exposure, "\u2192", outcome),
+    method = factor(
+      method,
+      levels = c(
+        "Inverse variance weighted",
+        "Weighted median",
+        "Weighted mode",
+        "MR Egger",
+        "MR-PRESSO outlier-corrected"
+      )
+    ),
+    est = as.numeric(b),
+    se = as.numeric(se),
+    lo = est - qnorm(0.975) * se,
+    hi = est + qnorm(0.975) * se
+  )
+
+# Egger intercept comparisons flagged at p < 0.05.
+qeg <- read.csv(
+  file.path(results_dir, "twosamplemr_Q_egger_summary.csv"),
+  stringsAsFactors = FALSE
+)
+
+flagged <- qeg %>%
+  filter(test == "Egger intercept", p_value < 0.05) %>%
+  mutate(pair = paste(exposure, "\u2192", outcome)) %>%
+  pull(pair) %>%
+  unique()
+
+# Combined 24-pair MR-PRESSO summary.
+presso <- read.csv(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/presso_all_sources_5e8/mrpresso_all_sources_5e8_summary.csv",
+  stringsAsFactors = FALSE
+)
+
+method_cols <- c(
+  "Inverse variance weighted" = "#1B9E77",
+  "Weighted median" = "#D95F02",
+  "Weighted mode" = "#7570B3",
+  "MR Egger" = "#E7298A",
+  "MR-PRESSO outlier-corrected" = "#1F78B4"
+)
+
+make_tsmr_forest_plot <- function(src, d, qeg, presso, flagged, results_dir) {
+  outcomes <- c("Triglycerides", "Depression", "Type 2 Diabetes")
+
+  # Keep each loneliness comparison's two directions adjacent, followed by
+  # all six directions among the core traits.
+  rows <- as.vector(t(cbind(
+    paste(src, "\u2192", outcomes),
+    paste(outcomes, "\u2192", src)
+  )))
+  rows <- c(
+    rows,
+    "Type 2 Diabetes \u2192 Depression",
+    "Depression \u2192 Type 2 Diabetes",
+    "Triglycerides \u2192 Depression",
+    "Depression \u2192 Triglycerides",
+    "Triglycerides \u2192 Type 2 Diabetes",
+    "Type 2 Diabetes \u2192 Triglycerides"
+  )
+
+  sub <- d %>%
+    filter(pair %in% rows) %>%
+    mutate(
+      pair = factor(pair, levels = rev(rows)),
+      pair_lab = ifelse(pair %in% flagged, paste0(as.character(pair), "\u2020"),
+                        as.character(pair)),
+      pair_lab = factor(
+        pair_lab,
+        levels = rev(ifelse(rows %in% flagged, paste0(rows, "\u2020"), rows))
+      )
+    )
+
+  if (nrow(sub) != 48L) {
+    stop(
+      "Expected 48 TwoSampleMR estimates for ", src,
+      "; found ", nrow(sub), ". Check the results CSV and method labels."
+    )
+  }
+
+  # Add MR-PRESSO's IVW estimate after removing its detected outlier variants.
+  presso_sub <- presso %>%
+    filter(
+      paste(exposure, "\u2192", outcome) %in% rows,
+      is.finite(outlier_adjusted_ivw_b),
+      is.finite(outlier_adjusted_ivw_se)
+    ) %>%
+    transmute(
+      pair = paste(exposure, "\u2192", outcome),
+      pair_lab = ifelse(pair %in% flagged, paste0(pair, "\u2020"), pair),
+      method = "MR-PRESSO outlier-corrected",
+      est = as.numeric(outlier_adjusted_ivw_b),
+      lo = est - qnorm(0.975) * as.numeric(outlier_adjusted_ivw_se),
+      hi = est + qnorm(0.975) * as.numeric(outlier_adjusted_ivw_se)
+    ) %>%
+    mutate(
+      pair = factor(pair, levels = rev(rows)),
+      pair_lab = factor(
+        pair_lab,
+        levels = rev(ifelse(rows %in% flagged, paste0(rows, "\u2020"), rows))
+      ),
+      method = factor(method, levels = levels(d$method))
+    )
+
+  plot_data <- bind_rows(sub, presso_sub)
+
+  p <- ggplot(plot_data, aes(x = est, y = pair_lab, colour = method)) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+    geom_pointrange(
+      aes(xmin = lo, xmax = hi),
+      position = position_dodge2(width = 0.7, padding = 0.4),
+      linewidth = 0.5,
+      size = 0.5,
+      fatten = 3.2
+    ) +
+    scale_colour_manual(
+      values = method_cols,
+      breaks = names(method_cols),
+      name = "MR method"
+    ) +
+    guides(colour = guide_legend(order = 1, nrow = 1)) +
+    labs(
+      title = paste("Two-sample MR estimates:", src),
+      subtitle = "SNP threshold (P < 5e-8); PRESSO estimates shown when outliers detected",
+      x = "MR effect estimate (b), with approximate 95% CI",
+      y = NULL,
+      caption = "\u2020 Significant MR-Egger intercept (p < 0.05). MR-PRESSO intervals use estimate \u00b1 1.96 \u00d7 SE."
+    ) +
+    theme_bw(base_family = "Liberation Sans", base_size = 13) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold"),
+      legend.position = "bottom",
+      legend.box = "vertical",
+      plot.caption = element_text(size = 9, colour = "grey30")
+    )
+
+  fname <- tolower(gsub(" ", "_", src))
+  ggsave(
+    file.path(results_dir, paste0("forest_TSMR_", fname, ".svg")),
+    p, width = 10.5, height = 6.5
+  )
+  ggsave(
+    file.path(results_dir, paste0("forest_TSMR_", fname, ".png")),
+    p, width = 10.5, height = 6.5, dpi = 300
+  )
+
+  message("Saved: ", fname)
+  p
+}
+
+sources <- c("AoU Loneliness", "PanUKB Loneliness", "METAL Loneliness")
+
+plots <- setNames(
+  lapply(sources, make_tsmr_forest_plot,
+         d = d, qeg = qeg, presso = presso, flagged = flagged,
+         results_dir = results_dir),
+  sources
+)
+
+# Display the plots in the current R session.
+for (p in plots) print(p)
+```
+

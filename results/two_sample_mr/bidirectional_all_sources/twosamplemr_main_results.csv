@@ -1,0 +1,193 @@
+id.exposure,id.outcome,outcome,exposure,method,nsnp,b,se,pval,threshold,p_threshold,result_status
+lKpOZp,qFAXX1,Triglycerides,AoU Loneliness,Inverse variance weighted,46,0.0116639161047472,0.00740277856711313,0.115114957309013,relaxed_5e6,5e-06,completed
+lKpOZp,qFAXX1,Triglycerides,AoU Loneliness,MR Egger,46,0.00574265620375821,0.0262797687988297,0.828034347228102,relaxed_5e6,5e-06,completed
+lKpOZp,qFAXX1,Triglycerides,AoU Loneliness,Weighted median,46,0.00408261368576948,0.00487639104113636,0.402468735569447,relaxed_5e6,5e-06,completed
+lKpOZp,qFAXX1,Triglycerides,AoU Loneliness,Weighted mode,46,0.00060624718693067,0.0101252539518031,0.95252049972461,relaxed_5e6,5e-06,completed
+I9dKJk,YNj0ng,Depression,AoU Loneliness,Inverse variance weighted,36,0.0699180941344191,0.00959175496162723,3.11349137689229e-13,relaxed_5e6,5e-06,completed
+I9dKJk,YNj0ng,Depression,AoU Loneliness,MR Egger,36,0.0979406232809332,0.0344361251474422,0.00748598153857587,relaxed_5e6,5e-06,completed
+I9dKJk,YNj0ng,Depression,AoU Loneliness,Weighted median,36,0.0570588698109478,0.00986686788181426,7.34343556290765e-09,relaxed_5e6,5e-06,completed
+I9dKJk,YNj0ng,Depression,AoU Loneliness,Weighted mode,36,0.0458446559269174,0.0176211923204254,0.0135064578743256,relaxed_5e6,5e-06,completed
+P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Inverse variance weighted,43,0.0230810970338109,0.0144362016651866,0.109857384689771,relaxed_5e6,5e-06,completed
+P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,MR Egger,43,0.0559282662057742,0.0528488189526914,0.296128177460254,relaxed_5e6,5e-06,completed
+P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Weighted median,43,0.00103357313404212,0.0117611599100606,0.929971890514513,relaxed_5e6,5e-06,completed
+P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Weighted mode,43,-0.00147630218910677,0.021049973854006,0.944420510205861,relaxed_5e6,5e-06,completed
+em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,Inverse variance weighted,37,0.0277455933182175,0.0201086990366728,0.167654199965674,relaxed_5e6,5e-06,completed
+em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,MR Egger,37,0.0149160926400706,0.0360223283264502,0.68134288667915,relaxed_5e6,5e-06,completed
+em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,Weighted median,37,0.0217817653457206,0.0147344046010033,0.139329403818562,relaxed_5e6,5e-06,completed
+em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,Weighted mode,37,0.0201609883312504,0.0189318182388097,0.294000086931978,relaxed_5e6,5e-06,completed
+KVbP0u,aHsmyd,Depression,PanUKB Loneliness,Inverse variance weighted,50,0.196673486901343,0.0310093203482384,2.26214298841417e-10,relaxed_5e6,5e-06,completed
+KVbP0u,aHsmyd,Depression,PanUKB Loneliness,MR Egger,50,-0.0395781408994308,0.0934774486347498,0.673896269498358,relaxed_5e6,5e-06,completed
+KVbP0u,aHsmyd,Depression,PanUKB Loneliness,Weighted median,50,0.10589236016363,0.0300099353915259,0.000417800780073155,relaxed_5e6,5e-06,completed
+KVbP0u,aHsmyd,Depression,PanUKB Loneliness,Weighted mode,50,0.0333641027732348,0.0788640750209759,0.674103747688707,relaxed_5e6,5e-06,completed
+6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,Inverse variance weighted,60,0.0304239859942175,0.0341988244637682,0.373669527164265,relaxed_5e6,5e-06,completed
+6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,MR Egger,60,0.101735998865423,0.0814347118963856,0.21657543655299,relaxed_5e6,5e-06,completed
+6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,Weighted median,60,0.0151560396059692,0.0255233830252468,0.552639212151303,relaxed_5e6,5e-06,completed
+6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,Weighted mode,60,0.0109729041526696,0.051459033883389,0.831878222793564,relaxed_5e6,5e-06,completed
+O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,Inverse variance weighted,90,0.0529518396488835,0.0179664972467326,0.00320609228528363,relaxed_5e6,5e-06,completed
+O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,MR Egger,90,0.0677790636084355,0.0635050008726861,0.288754422320233,relaxed_5e6,5e-06,completed
+O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,Weighted median,90,0.0263063107900887,0.0116775062319797,0.0242759503152491,relaxed_5e6,5e-06,completed
+O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,Weighted mode,90,0.0134940760479944,0.0302184567392749,0.656284097374785,relaxed_5e6,5e-06,completed
+91LEMN,pWYcut,Depression,METAL Loneliness,Inverse variance weighted,80,0.310186328423843,0.0259572780041206,6.5019919923689e-33,relaxed_5e6,5e-06,completed
+91LEMN,pWYcut,Depression,METAL Loneliness,MR Egger,80,0.09888592654425,0.0914743223199172,0.283017538631657,relaxed_5e6,5e-06,completed
+91LEMN,pWYcut,Depression,METAL Loneliness,Weighted median,80,0.23277778737964,0.0234747014873339,3.54286256615905e-23,relaxed_5e6,5e-06,completed
+91LEMN,pWYcut,Depression,METAL Loneliness,Weighted mode,80,0.231413291827221,0.0572433460125068,0.000121955475948292,relaxed_5e6,5e-06,completed
+LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Inverse variance weighted,88,0.134462005184944,0.0376171656838965,0.000350917547160567,relaxed_5e6,5e-06,completed
+LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,MR Egger,88,0.149759643152352,0.131877151879036,0.25927905266517,relaxed_5e6,5e-06,completed
+LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Weighted median,88,0.106424199755308,0.0256710523909183,3.38793398275922e-05,relaxed_5e6,5e-06,completed
+LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Weighted mode,88,0.0845564666711827,0.0671050435877415,0.211016737164468,relaxed_5e6,5e-06,completed
+Undn6m,5oPNwR,Depression,Triglycerides,Inverse variance weighted,542,0.0617473581863619,0.0134026851594122,4.08346013535293e-06,relaxed_5e6,5e-06,completed
+Undn6m,5oPNwR,Depression,Triglycerides,MR Egger,542,-0.00474727622818862,0.0211187699119156,0.822228124348441,relaxed_5e6,5e-06,completed
+Undn6m,5oPNwR,Depression,Triglycerides,Weighted median,542,0.0169442212875483,0.0141673424175801,0.23169436220562,relaxed_5e6,5e-06,completed
+Undn6m,5oPNwR,Depression,Triglycerides,Weighted mode,542,0.0212860524714327,0.0143853734599925,0.139535098217104,relaxed_5e6,5e-06,completed
+dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Inverse variance weighted,619,0.36705024551344,0.0356414124056081,7.16278371513539e-25,relaxed_5e6,5e-06,completed
+dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,MR Egger,619,-0.0973414159099608,0.0499170661974381,0.0516211420257952,relaxed_5e6,5e-06,completed
+dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Weighted median,619,0.139601609255999,0.0233715341699638,2.32720021084675e-09,relaxed_5e6,5e-06,completed
+dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Weighted mode,619,0.0344015465446517,0.0243148916601107,0.157620691025976,relaxed_5e6,5e-06,completed
+n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Inverse variance weighted,312,0.191156638929198,0.0299860836946086,1.83147957630205e-10,relaxed_5e6,5e-06,completed
+n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,MR Egger,312,0.22887671225829,0.120444240345916,0.0583251621727247,relaxed_5e6,5e-06,completed
+n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Weighted median,312,0.125542738514981,0.0219752066738222,1.11049711539064e-08,relaxed_5e6,5e-06,completed
+n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Weighted mode,312,0.0746451679660574,0.0615852207898547,0.226408281418904,relaxed_5e6,5e-06,completed
+9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,Inverse variance weighted,582,0.176072740270601,0.052994745121273,0.00089228553325854,relaxed_5e6,5e-06,completed
+9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,MR Egger,582,0.0611425144049255,0.0850196961889584,0.472333799615424,relaxed_5e6,5e-06,completed
+9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,Weighted median,582,0.0912314890026853,0.0756173524447414,0.227629074014847,relaxed_5e6,5e-06,completed
+9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,Weighted mode,582,0.118886303038281,0.0811283510701726,0.143350010589398,relaxed_5e6,5e-06,completed
+5Aplor,GIozUq,AoU Loneliness,Depression,Inverse variance weighted,306,1.08113258466541,0.0787228238256887,6.40493000703797e-43,relaxed_5e6,5e-06,completed
+5Aplor,GIozUq,AoU Loneliness,Depression,MR Egger,306,1.13990163136365,0.313769793174455,0.000328843943697556,relaxed_5e6,5e-06,completed
+5Aplor,GIozUq,AoU Loneliness,Depression,Weighted median,306,1.01779375351616,0.0956798210766136,1.99415587161853e-26,relaxed_5e6,5e-06,completed
+5Aplor,GIozUq,AoU Loneliness,Depression,Weighted mode,306,1.20806714224767,0.346033755657849,0.000551894200089073,relaxed_5e6,5e-06,completed
+sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Inverse variance weighted,556,0.132871106413877,0.0302064750079855,1.08869939500358e-05,relaxed_5e6,5e-06,completed
+sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,MR Egger,556,0.00548163699402316,0.06003914778814,0.92728638903558,relaxed_5e6,5e-06,completed
+sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Weighted median,556,0.029314516147988,0.0417586781775139,0.482680297442236,relaxed_5e6,5e-06,completed
+sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Weighted mode,556,-0.0102145674942133,0.0658523908989932,0.876788561343529,relaxed_5e6,5e-06,completed
+11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,Inverse variance weighted,705,0.0905794987126623,0.0176887237406742,3.04325919533411e-07,relaxed_5e6,5e-06,completed
+11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,MR Egger,705,0.0134281963865688,0.0267763607447218,0.616180185496439,relaxed_5e6,5e-06,completed
+11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,Weighted median,705,0.0592735793685893,0.0252722877685737,0.0190067658993942,relaxed_5e6,5e-06,completed
+11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,Weighted mode,705,0.0715096158533388,0.0334415823216257,0.0328324121677225,relaxed_5e6,5e-06,completed
+026Mu2,RMb5oC,PanUKB Loneliness,Depression,Inverse variance weighted,313,0.435856917621094,0.0241916223993447,1.43686654380827e-72,relaxed_5e6,5e-06,completed
+026Mu2,RMb5oC,PanUKB Loneliness,Depression,MR Egger,313,0.339035431037001,0.0957476748497206,0.00045972440540353,relaxed_5e6,5e-06,completed
+026Mu2,RMb5oC,PanUKB Loneliness,Depression,Weighted median,313,0.375600576469363,0.031578819250703,1.27065810800732e-32,relaxed_5e6,5e-06,completed
+026Mu2,RMb5oC,PanUKB Loneliness,Depression,Weighted mode,313,0.314951539904826,0.101867141597895,0.0021691493285116,relaxed_5e6,5e-06,completed
+0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,Inverse variance weighted,572,0.0413496112603944,0.0107637844506536,0.00012226005125717,relaxed_5e6,5e-06,completed
+0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,MR Egger,572,-0.0183121530138214,0.0212819710747262,0.389900709052138,relaxed_5e6,5e-06,completed
+0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,Weighted median,572,0.00770815397970154,0.0153032138337597,0.614475644987485,relaxed_5e6,5e-06,completed
+0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,Weighted mode,572,-0.00391724611819599,0.0212357185159835,0.853714201973965,relaxed_5e6,5e-06,completed
+PbOkit,c1AbLY,METAL Loneliness,Triglycerides,Inverse variance weighted,582,0.102510541808338,0.0196005320085037,1.69521295297411e-07,relaxed_5e6,5e-06,completed
+PbOkit,c1AbLY,METAL Loneliness,Triglycerides,MR Egger,582,0.0119790702704042,0.0312684841312657,0.701783284497683,relaxed_5e6,5e-06,completed
+PbOkit,c1AbLY,METAL Loneliness,Triglycerides,Weighted median,582,0.0646977955035756,0.0261148378782243,0.0132330763744515,relaxed_5e6,5e-06,completed
+PbOkit,c1AbLY,METAL Loneliness,Triglycerides,Weighted mode,582,0.0514785748505759,0.0281053236309205,0.0675182765352359,relaxed_5e6,5e-06,completed
+FJBbvI,JzPvr6,METAL Loneliness,Depression,Inverse variance weighted,306,0.504612268099302,0.0260475537097896,1.3111336320174e-83,relaxed_5e6,5e-06,completed
+FJBbvI,JzPvr6,METAL Loneliness,Depression,MR Egger,306,0.408189531784932,0.103098690025402,9.37002502000502e-05,relaxed_5e6,5e-06,completed
+FJBbvI,JzPvr6,METAL Loneliness,Depression,Weighted median,306,0.426489864686137,0.0305880755808895,3.46988545510876e-44,relaxed_5e6,5e-06,completed
+FJBbvI,JzPvr6,METAL Loneliness,Depression,Weighted mode,306,0.374854956496225,0.102238568696013,0.000290027260352632,relaxed_5e6,5e-06,completed
+V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Inverse variance weighted,551,0.0530815030600546,0.0113813828331439,3.10289210829421e-06,relaxed_5e6,5e-06,completed
+V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,MR Egger,551,-0.0112726640660001,0.0225683482615819,0.617634346309203,relaxed_5e6,5e-06,completed
+V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Weighted median,551,0.0106735875208826,0.0143890723478597,0.458218052822732,relaxed_5e6,5e-06,completed
+V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Weighted mode,551,-0.00782443306850222,0.0207190514506709,0.705840488135449,relaxed_5e6,5e-06,completed
+BrHWqK,P8Sjhk,Triglycerides,Depression,Inverse variance weighted,141,0.119944394829758,0.0289954507358144,3.52393767972265e-05,relaxed_5e6,5e-06,completed
+BrHWqK,P8Sjhk,Triglycerides,Depression,MR Egger,141,0.0541553493069093,0.107962751041511,0.616734439798083,relaxed_5e6,5e-06,completed
+BrHWqK,P8Sjhk,Triglycerides,Depression,Weighted median,141,0.0682619519635462,0.0148674537856706,4.40350052049508e-06,relaxed_5e6,5e-06,completed
+BrHWqK,P8Sjhk,Triglycerides,Depression,Weighted mode,141,0.071973072588244,0.0409043938390297,0.0806695176477415,relaxed_5e6,5e-06,completed
+i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Inverse variance weighted,263,0.119340071574747,0.0138928262807472,8.69315313728583e-18,relaxed_5e6,5e-06,completed
+i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,MR Egger,263,0.0496470019618214,0.0264417785979119,0.0615514674397431,relaxed_5e6,5e-06,completed
+i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Weighted median,263,0.0900364380832088,0.00825186684796868,1.02083273503956e-27,relaxed_5e6,5e-06,completed
+i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Weighted mode,263,0.0670538112134156,0.020422200189958,0.00116527645260939,relaxed_5e6,5e-06,completed
+nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Inverse variance weighted,540,0.0387523552003819,0.0077744510131382,6.20972862539961e-07,relaxed_5e6,5e-06,completed
+nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,MR Egger,540,-0.0119409121861896,0.0152654867433588,0.434431610136961,relaxed_5e6,5e-06,completed
+nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Weighted median,540,0.0169706526677269,0.00889476288900008,0.0563992802433224,relaxed_5e6,5e-06,completed
+nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Weighted mode,540,0.0136122013168403,0.0121496278267484,0.263050775808412,relaxed_5e6,5e-06,completed
+dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,Inverse variance weighted,8,0.00274309645916225,0.0175850262674754,0.876040535491351,stringent_5e8,5e-08,completed
+dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,MR Egger,8,0.0886174188447445,0.104251475818902,0.427916171173367,stringent_5e8,5e-08,completed
+dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,Weighted median,8,0.0207532759295758,0.0106896197167949,0.0522046966232963,stringent_5e8,5e-08,completed
+dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,Weighted mode,8,0.0319922700170461,0.0129167495133246,0.0424081008615298,stringent_5e8,5e-08,completed
+qUwywv,R8Kw12,Depression,AoU Loneliness,Inverse variance weighted,7,0.0979117613271413,0.0197280299317012,6.93845196187068e-07,stringent_5e8,5e-08,completed
+qUwywv,R8Kw12,Depression,AoU Loneliness,MR Egger,7,0.0970217060565237,0.111504030603095,0.424031592557784,stringent_5e8,5e-08,completed
+qUwywv,R8Kw12,Depression,AoU Loneliness,Weighted median,7,0.0827118315543663,0.0197614800373774,2.84529125018772e-05,stringent_5e8,5e-08,completed
+qUwywv,R8Kw12,Depression,AoU Loneliness,Weighted mode,7,0.0725811908128655,0.0344971456478382,0.0800364405254064,stringent_5e8,5e-08,completed
+mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Inverse variance weighted,8,-0.00978566034912625,0.0400290771804816,0.806871634360815,stringent_5e8,5e-08,completed
+mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,MR Egger,8,0.377369438026822,0.193772897639179,0.099405229516334,stringent_5e8,5e-08,completed
+mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Weighted median,8,-0.0342399972924297,0.021379477702268,0.109258314261028,stringent_5e8,5e-08,completed
+mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Weighted mode,8,-0.0546857831885757,0.0268322253867835,0.0809438523457894,stringent_5e8,5e-08,completed
+Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,Inverse variance weighted,5,0.063051668760243,0.0415760857481007,0.129383643683443,stringent_5e8,5e-08,completed
+Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,MR Egger,5,-0.043551911140503,0.0900475284413323,0.661737214611005,stringent_5e8,5e-08,completed
+Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,Weighted median,5,0.00695240091592166,0.0313606993130236,0.824554036472022,stringent_5e8,5e-08,completed
+Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,Weighted mode,5,0.001999418959031,0.033709289500476,0.955547382692147,stringent_5e8,5e-08,completed
+CYzQM9,LjH8bj,Depression,PanUKB Loneliness,Inverse variance weighted,8,0.225698425344271,0.076161875000125,0.00304256686665733,stringent_5e8,5e-08,completed
+CYzQM9,LjH8bj,Depression,PanUKB Loneliness,MR Egger,8,-0.547078651533877,0.290140588842587,0.108316236544871,stringent_5e8,5e-08,completed
+CYzQM9,LjH8bj,Depression,PanUKB Loneliness,Weighted median,8,0.278707599942269,0.0555425374513298,5.22359225777309e-07,stringent_5e8,5e-08,completed
+CYzQM9,LjH8bj,Depression,PanUKB Loneliness,Weighted mode,8,0.354605621007836,0.0968017509325927,0.00803605085885355,stringent_5e8,5e-08,completed
+S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Inverse variance weighted,10,0.0534788541297021,0.0767002054098303,0.485649323182957,stringent_5e8,5e-08,completed
+S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,MR Egger,10,0.382211489844117,0.227835787159748,0.131951033629241,stringent_5e8,5e-08,completed
+S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Weighted median,10,0.142887250007948,0.0535736497787363,0.00765047869513886,stringent_5e8,5e-08,completed
+S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Weighted mode,10,0.184015330065773,0.0704827983848135,0.0282344531697805,stringent_5e8,5e-08,completed
+z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,Inverse variance weighted,19,0.0949827297175667,0.0483392511697125,0.0494235734108959,stringent_5e8,5e-08,completed
+z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,MR Egger,19,0.287827389533795,0.231400984730128,0.230434958486582,stringent_5e8,5e-08,completed
+z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,Weighted median,19,0.0878930680775576,0.020476102754378,1.76695991501251e-05,stringent_5e8,5e-08,completed
+z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,Weighted mode,19,0.0833454586409993,0.0288044694574444,0.0096805084681336,stringent_5e8,5e-08,completed
+0hy6bn,E78NSt,Depression,METAL Loneliness,Inverse variance weighted,15,0.29026485027333,0.0454615228489758,1.7156935039751e-10,stringent_5e8,5e-08,completed
+0hy6bn,E78NSt,Depression,METAL Loneliness,MR Egger,15,0.21499066214214,0.216365896296025,0.33853205382342,stringent_5e8,5e-08,completed
+0hy6bn,E78NSt,Depression,METAL Loneliness,Weighted median,15,0.296906362981577,0.0385917079864178,1.43133032186661e-14,stringent_5e8,5e-08,completed
+0hy6bn,E78NSt,Depression,METAL Loneliness,Weighted mode,15,0.298934869127388,0.0601186905379842,0.000204735816772092,stringent_5e8,5e-08,completed
+p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Inverse variance weighted,18,0.223529146937933,0.0880379931275116,0.011116736032765,stringent_5e8,5e-08,completed
+p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,MR Egger,18,0.497971906230109,0.419171425830458,0.252173289498049,stringent_5e8,5e-08,completed
+p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Weighted median,18,0.126332958730237,0.0553301813168194,0.0224153035510914,stringent_5e8,5e-08,completed
+p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Weighted mode,18,0.124410379860015,0.0930882179198476,0.199006614984763,stringent_5e8,5e-08,completed
+Gfp2nZ,66QIkD,Depression,Triglycerides,Inverse variance weighted,388,0.053518817389701,0.0139860665041025,0.00012993536721418,stringent_5e8,5e-08,completed
+Gfp2nZ,66QIkD,Depression,Triglycerides,MR Egger,388,-0.00476547104063314,0.0226385162258228,0.833386341096019,stringent_5e8,5e-08,completed
+Gfp2nZ,66QIkD,Depression,Triglycerides,Weighted median,388,0.016697484371724,0.0144066373034264,0.246450760162525,stringent_5e8,5e-08,completed
+Gfp2nZ,66QIkD,Depression,Triglycerides,Weighted mode,388,0.0214496013617753,0.0151045753969203,0.156391469827013,stringent_5e8,5e-08,completed
+7oC412,g49EdD,Type 2 Diabetes,Triglycerides,Inverse variance weighted,437,0.342297891151328,0.0423948570028993,6.80080044168899e-16,stringent_5e8,5e-08,completed
+7oC412,g49EdD,Type 2 Diabetes,Triglycerides,MR Egger,437,-0.155701930217818,0.0601645453776941,0.00997840726943449,stringent_5e8,5e-08,completed
+7oC412,g49EdD,Type 2 Diabetes,Triglycerides,Weighted median,437,0.107180915837374,0.0236595237699426,5.894507569883e-06,stringent_5e8,5e-08,completed
+7oC412,g49EdD,Type 2 Diabetes,Triglycerides,Weighted mode,437,0.0321289187597782,0.0256934677348073,0.211798471853129,stringent_5e8,5e-08,completed
+911VYx,ESvtCF,Type 2 Diabetes,Depression,Inverse variance weighted,131,0.208620402881049,0.0433257323521607,1.47080811953073e-06,stringent_5e8,5e-08,completed
+911VYx,ESvtCF,Type 2 Diabetes,Depression,MR Egger,131,0.193252387552371,0.208837409699288,0.356500081627324,stringent_5e8,5e-08,completed
+911VYx,ESvtCF,Type 2 Diabetes,Depression,Weighted median,131,0.125958911176982,0.0296951263990749,2.21796682191877e-05,stringent_5e8,5e-08,completed
+911VYx,ESvtCF,Type 2 Diabetes,Depression,Weighted mode,131,0.0860220962217762,0.0636723029496879,0.179038023702269,stringent_5e8,5e-08,completed
+ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,Inverse variance weighted,410,0.172135693590002,0.0567104308780917,0.00240261093028755,stringent_5e8,5e-08,completed
+ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,MR Egger,410,0.0538039530361078,0.0930455263272549,0.563411636897448,stringent_5e8,5e-08,completed
+ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,Weighted median,410,0.0891081864685387,0.0764340549288539,0.243688093979565,stringent_5e8,5e-08,completed
+ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,Weighted mode,410,0.136794068018717,0.0875642448715868,0.119011030185258,stringent_5e8,5e-08,completed
+vhKqMd,qUOATu,AoU Loneliness,Depression,Inverse variance weighted,128,1.14109271646478,0.117821709400571,3.49514348927529e-22,stringent_5e8,5e-08,completed
+vhKqMd,qUOATu,AoU Loneliness,Depression,MR Egger,128,1.74322878469143,0.560593384099535,0.00231677353229847,stringent_5e8,5e-08,completed
+vhKqMd,qUOATu,AoU Loneliness,Depression,Weighted median,128,1.23609690871616,0.126047177959746,1.05440203985488e-22,stringent_5e8,5e-08,completed
+vhKqMd,qUOATu,AoU Loneliness,Depression,Weighted mode,128,1.42510149078751,0.361612763772325,0.00013323730496097,stringent_5e8,5e-08,completed
+wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Inverse variance weighted,386,0.120444723533078,0.0334464908156152,0.000316853050663999,stringent_5e8,5e-08,completed
+wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,MR Egger,386,-0.0105711437467791,0.0685730577664989,0.877565473515694,stringent_5e8,5e-08,completed
+wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Weighted median,386,0.0239334786459016,0.0427582545772277,0.575657221540573,stringent_5e8,5e-08,completed
+wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Weighted mode,386,-0.0155692747675729,0.0609822141803204,0.798621206151954,stringent_5e8,5e-08,completed
+2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,Inverse variance weighted,485,0.0781122479614063,0.0191177626828639,4.39163648672143e-05,stringent_5e8,5e-08,completed
+2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,MR Egger,485,0.0198414644984434,0.0296935982704766,0.504320774721994,stringent_5e8,5e-08,completed
+2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,Weighted median,485,0.0590033235396537,0.0244821745768745,0.0159502295911009,stringent_5e8,5e-08,completed
+2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,Weighted mode,485,0.066173197040567,0.0334008193190684,0.0481360506630208,stringent_5e8,5e-08,completed
+AzJ92m,GFyVPQ,PanUKB Loneliness,Depression,Inverse variance weighted,131,0.47720782234345,0.0351687471893768,6.10773212200552e-42,stringent_5e8,5e-08,completed
+AzJ92m,GFyVPQ,PanUKB Loneliness,Depression,MR Egger,131,0.452584377250295,0.166482247311444,0.00746008560979282,stringent_5e8,5e-08,completed
+AzJ92m,GFyVPQ,PanUKB Loneliness,Depression,Weighted median,131,0.410305672579264,0.0429430532228505,1.24007114030847e-21,stringent_5e8,5e-08,completed
+AzJ92m,GFyVPQ,PanUKB Loneliness,Depression,Weighted mode,131,0.326783081067125,0.125126228085868,0.0100710570224924,stringent_5e8,5e-08,completed
+rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Inverse variance weighted,394,0.035268535837583,0.0114950947387507,0.00215397194616369,stringent_5e8,5e-08,completed
+rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,MR Egger,394,-0.0180127666223942,0.0235487655897438,0.444783347406671,stringent_5e8,5e-08,completed
+rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Weighted median,394,0.00720439621934917,0.0157341845780739,0.647037387663265,stringent_5e8,5e-08,completed
+rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Weighted mode,394,-0.00313345145476585,0.0225764978426675,0.889685111394243,stringent_5e8,5e-08,completed
+yWhtLU,AhsElG,METAL Loneliness,Triglycerides,Inverse variance weighted,410,0.0912970504337341,0.0208837353587047,1.23292999855668e-05,stringent_5e8,5e-08,completed
+yWhtLU,AhsElG,METAL Loneliness,Triglycerides,MR Egger,410,0.0213605136425152,0.0342161887974453,0.532792026617356,stringent_5e8,5e-08,completed
+yWhtLU,AhsElG,METAL Loneliness,Triglycerides,Weighted median,410,0.057838585138232,0.0253878590822424,0.022714747381717,stringent_5e8,5e-08,completed
+yWhtLU,AhsElG,METAL Loneliness,Triglycerides,Weighted mode,410,0.0576445065362305,0.0306661916322206,0.0608539723381335,stringent_5e8,5e-08,completed
+4Lntgk,ecPwag,METAL Loneliness,Depression,Inverse variance weighted,128,0.551756718489423,0.0379759731796113,7.92546721476082e-48,stringent_5e8,5e-08,completed
+4Lntgk,ecPwag,METAL Loneliness,Depression,MR Egger,128,0.597729953903363,0.178317275824222,0.00105932645330109,stringent_5e8,5e-08,completed
+4Lntgk,ecPwag,METAL Loneliness,Depression,Weighted median,128,0.496973599723782,0.0426653248032702,2.343977283799e-31,stringent_5e8,5e-08,completed
+4Lntgk,ecPwag,METAL Loneliness,Depression,Weighted mode,128,0.376994858057981,0.121683816880011,0.00239780875539578,stringent_5e8,5e-08,completed
+FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Inverse variance weighted,382,0.0468928821022351,0.01227968538614,0.000134136978680936,stringent_5e8,5e-08,completed
+FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,MR Egger,382,-0.0116827589045688,0.0251485930056724,0.642520361838943,stringent_5e8,5e-08,completed
+FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Weighted median,382,0.00801533284862413,0.0151743261441103,0.597348922883003,stringent_5e8,5e-08,completed
+FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Weighted mode,382,-0.0113920302038435,0.020664133251168,0.581754723705668,stringent_5e8,5e-08,completed
+ewHrMh,vBqzmr,Triglycerides,Depression,Inverse variance weighted,60,0.155688788083602,0.0551201102512228,0.00473489885362115,stringent_5e8,5e-08,completed
+ewHrMh,vBqzmr,Triglycerides,Depression,MR Egger,60,0.0790782645850039,0.256372267162805,0.758844382796339,stringent_5e8,5e-08,completed
+ewHrMh,vBqzmr,Triglycerides,Depression,Weighted median,60,0.0679147659298776,0.0204985174896722,0.000922498366382394,stringent_5e8,5e-08,completed
+ewHrMh,vBqzmr,Triglycerides,Depression,Weighted mode,60,0.0425826517420797,0.0412898927605436,0.306604981294744,stringent_5e8,5e-08,completed
+IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Inverse variance weighted,186,0.114466200322821,0.0166728557453631,6.62947107977038e-12,stringent_5e8,5e-08,completed
+IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,MR Egger,186,0.0447444474429477,0.0331968550303513,0.179363100244578,stringent_5e8,5e-08,completed
+IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Weighted median,186,0.0884462833698781,0.00821447081448309,4.92097077170373e-27,stringent_5e8,5e-08,completed
+IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Weighted mode,186,0.052284723317757,0.0198498701662003,0.00915293204899709,stringent_5e8,5e-08,completed
+E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Inverse variance weighted,372,0.0327368203332991,0.00843967126641563,0.000104920705343721,stringent_5e8,5e-08,completed
+E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,MR Egger,372,-0.0035686044443556,0.0172674003564422,0.836383493770318,stringent_5e8,5e-08,completed
+E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Weighted median,372,0.0103720742381004,0.00862129535917835,0.22894688028325,stringent_5e8,5e-08,completed
+E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Weighted mode,372,0.0105103119895064,0.0131571902065911,0.424902115626714,stringent_5e8,5e-08,completed

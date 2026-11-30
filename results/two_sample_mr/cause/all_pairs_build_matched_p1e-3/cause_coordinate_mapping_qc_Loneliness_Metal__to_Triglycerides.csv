@@ -1,0 +1,3 @@
+input_rows,coordinate_ids,mapped_unique,unmapped_or_ambiguous,duplicate_rsid_rows_removed,usable_rows,trait,declared_build
+8093893,8093893,4401688,3692205,0,4401688,Loneliness (Metal),GRCh38
+6843842,0,0,0,0,6843842,Triglycerides,

@@ -1,0 +1,2 @@
+analysis,trait1,trait2,run_status,error,n_shared_rsids_before_allele_qc,n_shared_usable_after_allele_qc,n_passing_p_threshold,n_in_ld_panel,n_clumped
+AoU_Loneliness_to_T2D,AoU Loneliness,T2D,completed,,4190785,3669395,14862,14834,1688

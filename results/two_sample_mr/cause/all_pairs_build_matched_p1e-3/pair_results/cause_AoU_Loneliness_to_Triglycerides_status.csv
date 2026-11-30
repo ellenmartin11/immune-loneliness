@@ -1,0 +1,2 @@
+analysis,trait1,trait2,run_status,error,n_shared_rsids_before_allele_qc,n_shared_usable_after_allele_qc,n_passing_p_threshold,n_in_ld_panel,n_clumped
+AoU_Loneliness_to_Triglycerides,AoU Loneliness,Triglycerides,completed,,4351088,3800681,15522,15445,1697
