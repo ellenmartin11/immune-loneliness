@@ -8,8 +8,8 @@ The project aims to characterize shared genetic architecture between loneliness-
 
 ## Quick Access to Results
 [GenomicSEM Mediation Analyses](https://ellenmartin11.github.io/immune-loneliness/scripts/8_gsem_loneliness.html)
-[Two Sample MR Analyses](https://ellenmartin11.github.io/immune-loneliness/scripts/9_mr_loneliness.html)
-[MR CAUSE Analyses](https://ellenmartin11.github.io/immune-loneliness/scripts/10_mr_cause.nb.html)
+[Two Sample MR Analyses](https://ellenmartin11.github.io/immune-loneliness/scripts/9_mr_loneliness_metal.html)
+
 
 ## Research Questions
 
