@@ -81,3 +81,4 @@ scripts/AoU loneliness.tsv
 # Specific Folders
 results/two_sample_mr/cause/all_pairs_build_matched_p1e-3
 results/two_sample_mr/mrlap_all_sources_5e8_v2
+results/prscs/panukb_loneliness
