@@ -33,7 +33,7 @@ Rscript --version
 
 PROJECT_DIR="/vast/palmer/pi/polimanti/ellen_m/immune"
 SCRIPT_DIR="${PROJECT_DIR}/scripts/cluster scripts/lcv_analysis"
-INPUT_RDS="/vast/palmer/scratch/polimanti/ejm96/lcv/lcv_inputs_aligned_ordered.rds"
+INPUT_RDS="/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/lcv/lcv_inputs_aligned_ordered.rds"
 LCV_R_DIR="/vast/palmer/pi/polimanti/ellen_m/immune/LCV/R"
 OUTPUT_DIR="${PROJECT_DIR}/results/two_sample_mr/lcv"
 

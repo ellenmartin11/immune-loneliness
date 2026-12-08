@@ -1,10 +1,8 @@
 #!/usr/bin/env Rscript
 
-# Run six pre-aligned, position-ordered LCV analyses and save each result.
+# Run twelve pre-aligned, position-ordered LCV analyses and save each result.
 # The summary CSV reports only the specified input direction for each pair.
-# Expected input RDS: a named list with T2D_to_TG, TG_to_Loneliness,
-# Depression_to_T2D, T2D_to_Loneliness, Loneliness_to_Depression, and
-# Depression_to_TG. Each table must contain SNP, Z_1, Z_2, L2, N_1, and N_2.
+# Each input table must contain SNP, Z_1, Z_2, L2, N_1, and N_2.
 
 suppressPackageStartupMessages(library(data.table))
 
@@ -29,8 +27,18 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 inputs <- readRDS(input_rds)
 
 required_pairs <- c(
-  "T2D_to_TG", "TG_to_Loneliness", "Depression_to_T2D",
-  "T2D_to_Loneliness", "Loneliness_to_Depression", "Depression_to_TG"
+  "AoU_Loneliness_to_Depression",
+  "PanUKB_Loneliness_to_Depression",
+  "METAL_Loneliness_to_Depression",
+  "AoU_Loneliness_to_Triglycerides",
+  "PanUKB_Loneliness_to_Triglycerides",
+  "METAL_Loneliness_to_Triglycerides",
+  "AoU_Loneliness_to_T2D",
+  "PanUKB_Loneliness_to_T2D",
+  "METAL_Loneliness_to_T2D",
+  "Depression_to_T2D",
+  "Depression_to_TG",
+  "T2D_to_TG"
 )
 missing_pairs <- setdiff(required_pairs, names(inputs))
 if (length(missing_pairs)) {
@@ -49,7 +57,7 @@ run_one_lcv <- function(dat, pair_name, lcv_r_dir) {
   if (!"L2" %in% names(dat) && length(ld_candidates)) {
     setnames(dat, ld_candidates[1], "L2")
   }
-
+  
   required_cols <- c("SNP", "Z_1", "Z_2", "L2", "N_1", "N_2")
   missing_cols <- setdiff(required_cols, names(dat))
   if (length(missing_cols)) {
@@ -64,21 +72,21 @@ run_one_lcv <- function(dat, pair_name, lcv_r_dir) {
       any(!is.finite(dat$L2)) || any(dat$L2 < 0)) {
     stop(pair_name, " contains missing/non-finite Z scores or LD scores.")
   }
-
+  
   n1 <- median(as.numeric(dat$N_1), na.rm = TRUE)
   n2 <- median(as.numeric(dat$N_2), na.rm = TRUE)
   if (!is.finite(n1) || !is.finite(n2) || n1 <= 0 || n2 <= 0) {
     stop(pair_name, " has invalid sample-size values.")
   }
-
+  
   message(pair_name, ": ", format(nrow(dat), big.mark = ","),
           " variants; LCV n.1=", round(n1), ", n.2=", round(n2))
-
+  
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
   setwd(lcv_r_dir)
   source("RunLCV.R", local = .GlobalEnv)
-
+  
   RunLCV(
     ell = dat$L2,
     z.1 = dat$Z_1,
@@ -93,16 +101,22 @@ run_one_lcv <- function(dat, pair_name, lcv_r_dir) {
 
 summarise_lcv <- function(result, pair_name, n_variants) {
   pair_traits <- list(
-    T2D_to_TG = c("T2D", "TG"),
-    TG_to_Loneliness = c("TG", "Loneliness"),
+    AoU_Loneliness_to_Depression = c("AoU Loneliness", "Depression"),
+    PanUKB_Loneliness_to_Depression = c("PanUKB Loneliness", "Depression"),
+    METAL_Loneliness_to_Depression = c("METAL Loneliness", "Depression"),
+    AoU_Loneliness_to_Triglycerides = c("AoU Loneliness", "Triglycerides"),
+    PanUKB_Loneliness_to_Triglycerides = c("PanUKB Loneliness", "Triglycerides"),
+    METAL_Loneliness_to_Triglycerides = c("METAL Loneliness", "Triglycerides"),
+    AoU_Loneliness_to_T2D = c("AoU Loneliness", "T2D"),
+    PanUKB_Loneliness_to_T2D = c("PanUKB Loneliness", "T2D"),
+    METAL_Loneliness_to_T2D = c("METAL Loneliness", "T2D"),
     Depression_to_T2D = c("Depression", "T2D"),
-    T2D_to_Loneliness = c("T2D", "Loneliness"),
-    Loneliness_to_Depression = c("Loneliness", "Depression"),
-    Depression_to_TG = c("Depression", "TG")
+    Depression_to_TG = c("Depression", "Triglycerides"),
+    T2D_to_TG = c("T2D", "Triglycerides")
   )[[pair_name]]
-
+  
   if (is.null(pair_traits)) stop("No trait-direction labels defined for ", pair_name)
-
+  
   gcp <- as.numeric(result$gcp.pm)
   gcp_se <- as.numeric(result$gcp.pse)
   common <- data.table(
@@ -121,12 +135,12 @@ summarise_lcv <- function(result, pair_name, n_variants) {
     p_fully_causal_trait1_to_trait2 = as.numeric(result$pval.fullycausal[1]),
     p_fully_causal_trait2_to_trait1 = as.numeric(result$pval.fullycausal[2])
   )
-
+  
   summary_row <- copy(common)
   summary_row[, `:=`(
     trait1 = pair_traits[1],
     trait2 = pair_traits[2],
-    comparison = paste(pair_traits[1], "→", pair_traits[2])
+    comparison = paste(pair_traits[1], "ā†’", pair_traits[2])
   )]
   summary_row
 }
@@ -137,7 +151,7 @@ summary_rows <- list()
 for (pair_name in required_pairs) {
   pair_rds <- file.path(output_dir, paste0(pair_name, "_lcv.rds"))
   dat <- as.data.table(inputs[[pair_name]])
-
+  
   if (file.exists(pair_rds)) {
     message("Reusing saved result: ", pair_rds)
     result <- readRDS(pair_rds)
@@ -146,7 +160,7 @@ for (pair_name in required_pairs) {
     saveRDS(result, pair_rds)
     message("Saved pair result: ", pair_rds)
   }
-
+  
   results[[pair_name]] <- result
   summary_rows[[pair_name]] <- summarise_lcv(result, pair_name, nrow(dat))
 }

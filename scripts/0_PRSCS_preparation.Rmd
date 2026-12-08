@@ -1,0 +1,830 @@
+---
+title: "PRS CS"
+author: "Ellen Martin"
+date: "2026-12-03"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## PRS CS
+- We are conducting PRS CS (using Bayesian Shrinkage) on the PanUKB loneliness to use as a genetic instrument in AoU
+- This notebook just checks a couple of things - like our reference panel (which is GrCh37) and does an initial qc on PRS-CS.
+- The estimates should be the same regardless of build, but we also need to export the correct positions using GrCh38 (because that's what AoU is)
+- since I already lifted PanUKB (for METAL) we can just use that existing cache/chain in GRCh37_to_GRCh38.chain in my metal_loneliness folder (in scratch)
+
+```{r eval=FALSE, include=FALSE}
+library(data.table)
+
+pan_loneliness <- fread("/vast/palmer/pi/polimanti/ellen_m/immune_data/metal_ldsc_pipeline/primary_clean/005_Loneliness_isolation_PanUKB_clean.tsv.gz")
+
+# Use full normalized summary statistics
+prscs_input <- pan_loneliness[
+  !is.na(BETA) &
+  !is.na(SE) &
+  is.finite(BETA) &
+  is.finite(SE) &
+  SE > 0 &
+  A1 %in% c("A", "C", "G", "T") &
+  A2 %in% c("A", "C", "G", "T") &
+  A1 != A2,
+  .(SNP, A1, A2, BETA, SE)
+]
+
+# Check duplicate SNPs
+prscs_input[duplicated(SNP)]
+
+# Check sample size
+summary(pan_loneliness$N)
+
+# Save PRS-CS input
+fwrite(
+  prscs_input,
+  "/vast/palmer/pi/polimanti/ellen_m/immune_data/prs/panukb_loneliness_prscs.txt",
+  sep = "\t"
+)
+```
+### Define and Verify Reference Paths 
+
+```{r include=FALSE}
+# PRS-CS LD reference panel
+PRSCS_REF <- "/vast/palmer/pi/polimanti/ellen_m/immune_data/prs/ldblk_1kg_eur/"
+
+# Existing PLINK reference panel
+LD_BFILE <- "/gpfs/gibbs/pi/polimanti/LDSC_1000G/g1000_eur"
+
+# PRS-CS software
+PRSCS_SCRIPT <- "/vast/palmer/pi/polimanti/ellen_m/immune/PRScs/PRScs.py"
+
+PRSCS_N <- 243335L
+
+```
+
+```{r include=FALSE}
+library(data.table)
+
+prscs_ref <- fread("/vast/palmer/pi/polimanti/ellen_m/immune_data/prs/ldblk_1kg_eur/snpinfo_1kg_hm3")
+
+
+# Inspect reference
+head(prscs_ref)
+colnames(prscs_ref)
+
+# Calculate SNP overlap
+overlap <- intersect(pan_loneliness$SNP, prscs_ref$SNP)
+
+data.table(
+  GWAS_SNPs = uniqueN(pan_loneliness$SNP),
+  Reference_SNPs = uniqueN(prscs_ref$SNP),
+  Overlapping_SNPs = length(overlap),
+  Reference_Coverage_Pct = 
+    100 * length(overlap) / uniqueN(prscs_ref$SNP)
+)
+```
+
+```{r eval=FALSE, include=FALSE}
+# prepare for PRS-CS specifically
+
+prscs_input <- pan_loneliness[
+  is.finite(BETA) &
+  is.finite(SE) &
+  SE > 0 &
+  A1 %in% c("A", "C", "G", "T") &
+  A2 %in% c("A", "C", "G", "T") &
+  A1 != A2,
+  .(SNP, A1, A2, BETA, SE)
+]
+
+# Check for missing values
+colSums(is.na(prscs_input))
+
+# Check for duplicate SNPs
+sum(duplicated(prscs_input$SNP))
+
+# Check effect size distributions
+summary(prscs_input$BETA)
+summary(prscs_input$SE)
+
+# Check GWAS sample size
+summary(pan_loneliness$N)
+uniqueN(pan_loneliness$N)
+```
+
+```{r eval=FALSE, include=FALSE}
+fwrite(
+  prscs_input,
+  "/vast/palmer/pi/polimanti/ellen_m/immune_data/prs/panukb_loneliness_prscs.txt",
+  sep = "\t"
+)
+```
+
+```{r eval=FALSE, include=FALSE}
+summary(pan_loneliness$N)
+uniqueN(pan_loneliness$N)
+
+summary(pan_loneliness$N_CASE)
+summary(pan_loneliness$N_CONTROL)
+```
+### Check Chromosome 22 
+```{r eval=FALSE, include=FALSE}
+library(data.table)
+
+prscs_chr22 <- fread(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/prscs/test/panukb_loneliness_pst_eff_a1_b0.5_phiauto_chr22.txt",
+  header = FALSE,
+  col.names = c("CHR", "SNP", "BP", "A1", "A2", "BETA")
+)
+
+pan_loneliness <- fread("/vast/palmer/pi/polimanti/ellen_m/immune_data/metal_ldsc_pipeline/primary_clean/005_Loneliness_isolation_PanUKB_clean.tsv.gz")
+
+dim(prscs_chr22)
+summary(prscs_chr22$BETA)
+colSums(is.na(prscs_chr22)) # no NAs
+sum(duplicated(prscs_chr22$SNP)) # no duplicates
+sum(!is.finite(prscs_chr22$BETA)) # values are all finite
+
+```
+```{r check-coverage, eval=FALSE, include=FALSE}
+ref_chr22 <- prscs_ref[CHR == 22]
+
+data.table(
+  Reference_SNPs = uniqueN(ref_chr22$SNP),
+  PRSCS_SNPs = uniqueN(prscs_chr22$SNP),
+  Coverage_Pct = 100 *
+    length(intersect(prscs_chr22$SNP, ref_chr22$SNP)) /
+    uniqueN(ref_chr22$SNP)
+)
+```
+- 99.6% coverage which is great
+
+#### Compare Original and Posterior Effect Sizes
+
+```{r compare-posterior, eval=FALSE, include=FALSE}
+comparison <- merge(
+  prscs_chr22,
+  pan_loneliness[, .(SNP, A1, A2, BETA)],
+  by = "SNP",
+  suffixes = c("_posterior", "_gwas")
+)
+
+# Align original GWAS effects to posterior effect alleles
+comparison[, BETA_gwas_aligned := fcase(
+  A1_posterior == A1_gwas & A2_posterior == A2_gwas,
+  BETA_gwas,
+  A1_posterior == A2_gwas & A2_posterior == A1_gwas,
+  -BETA_gwas,
+  default = NA_real_
+)]
+
+cor(
+  comparison$BETA_posterior,
+  comparison$BETA_gwas_aligned,
+  use = "complete.obs"
+)
+```
+```{r plot-change, eval=FALSE, include=FALSE}
+library(ggplot2)
+
+ggplot(comparison, aes(
+  x = BETA_gwas_aligned,
+  y = BETA_posterior
+)) +
+  geom_point(alpha = 0.2, size = 0.6) +
+  geom_hline(yintercept = 0, color = "grey70") +
+  geom_vline(xintercept = 0, color = "grey70") +
+  labs(
+    x = "Original GWAS effect",
+    y = "PRS-CS posterior effect",
+    title = "PRS-CS posterior effects: chromosome 22"
+  ) +
+  theme_classic()
+```
+#### Check consistency in directions
+
+```{r consistency-check, eval=FALSE, include=FALSE}
+comparison[, .(
+  N = .N,
+  Pearson_r = cor(
+    BETA_posterior, BETA_gwas_aligned,
+    use = "complete.obs"
+  ),
+  Spearman_r = cor(
+    BETA_posterior, BETA_gwas_aligned,
+    method = "spearman",
+    use = "complete.obs"
+  ),
+  Direction_concordance = mean(
+    sign(BETA_posterior) == sign(BETA_gwas_aligned),
+    na.rm = TRUE
+  ) * 100,
+  Unmatched_alleles = sum(is.na(BETA_gwas_aligned))
+)]
+```
+- does concordance increase with GWAS significance? 
+
+```{r eval=FALSE, include=FALSE}
+comparison <- merge(
+  comparison,
+  pan_loneliness[, .(SNP, P)],
+  by = "SNP"
+)
+
+comparison[, significance := fcase(
+  P < 5e-8, "Genome-wide significant",
+  P < 5e-6, "Suggestive",
+  P < 0.05, "Nominal",
+  default = "Non-significant"
+)]
+
+comparison[, .(
+  N = .N,
+  Direction_concordance = mean(
+    sign(BETA_posterior) == sign(BETA_gwas_aligned),
+    na.rm = TRUE
+  ) * 100
+), by = significance]
+```
+
+## Check Chromosome 1
+
+```{r eval=FALSE, include=FALSE}
+prscs_chr1 <- fread(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/prscs/test/panukb_loneliness_pst_eff_a1_b0.5_phiauto_chr1.txt",
+  header = FALSE,
+  col.names = c("CHR", "SNP", "BP", "A1", "A2", "BETA")
+)
+
+pan_loneliness <- fread("/vast/palmer/pi/polimanti/ellen_m/immune_data/metal_ldsc_pipeline/primary_clean/005_Loneliness_isolation_PanUKB_clean.tsv.gz")
+
+dim(prscs_chr1)
+summary(prscs_chr1$BETA)
+colSums(is.na(prscs_chr1)) # no NAs
+sum(duplicated(prscs_chr1$SNP)) # no duplicates
+sum(!is.finite(prscs_chr1$BETA)) # values are all finite
+```
+
+
+```{r eval=FALSE, include=FALSE}
+ref_chr1 <- prscs_ref[CHR == 1]
+
+data.table(
+  Reference_SNPs = uniqueN(ref_chr1$SNP),
+  PRSCS_SNPs = uniqueN(ref_chr1$SNP),
+  Coverage_Pct = 100 *
+    length(intersect(ref_chr1$SNP, ref_chr1$SNP)) /
+    uniqueN(ref_chr1$SNP)
+)
+```
+
+```{r eval=FALSE, include=FALSE}
+comparison <- merge(
+  prscs_chr1,
+  pan_loneliness[, .(SNP, A1, A2, BETA)],
+  by = "SNP",
+  suffixes = c("_posterior", "_gwas")
+)
+
+# Align original GWAS effects to posterior effect alleles
+comparison[, BETA_gwas_aligned := fcase(
+  A1_posterior == A1_gwas & A2_posterior == A2_gwas,
+  BETA_gwas,
+  A1_posterior == A2_gwas & A2_posterior == A1_gwas,
+  -BETA_gwas,
+  default = NA_real_
+)]
+
+cor(
+  comparison$BETA_posterior,
+  comparison$BETA_gwas_aligned,
+  use = "complete.obs"
+)
+```
+
+```{r eval=FALSE, include=FALSE}
+library(ggplot2)
+
+ggplot(comparison, aes(
+  x = BETA_gwas_aligned,
+  y = BETA_posterior
+)) +
+  geom_point(alpha = 0.2, size = 0.6) +
+  geom_hline(yintercept = 0, color = "grey70") +
+  geom_vline(xintercept = 0, color = "grey70") +
+  labs(
+    x = "Original GWAS effect",
+    y = "PRS-CS posterior effect",
+    title = "PRS-CS posterior effects: chromosome 1"
+  ) +
+  theme_classic()
+```
+
+```{r eval=FALSE, include=FALSE}
+comparison[, .(
+  N = .N,
+  Pearson_r = cor(
+    BETA_posterior, BETA_gwas_aligned,
+    use = "complete.obs"
+  ),
+  Spearman_r = cor(
+    BETA_posterior, BETA_gwas_aligned,
+    method = "spearman",
+    use = "complete.obs"
+  ),
+  Direction_concordance = mean(
+    sign(BETA_posterior) == sign(BETA_gwas_aligned),
+    na.rm = TRUE
+  ) * 100,
+  Unmatched_alleles = sum(is.na(BETA_gwas_aligned))
+)]
+```
+```{r eval=FALSE, include=FALSE}
+comparison <- merge(
+  comparison,
+  pan_loneliness[, .(SNP, P)],
+  by = "SNP"
+)
+
+comparison[, significance := fcase(
+  P < 5e-8, "Genome-wide significant",
+  P < 5e-6, "Suggestive",
+  P < 0.05, "Nominal",
+  default = "Non-significant"
+)]
+
+comparison[, .(
+  N = .N,
+  Direction_concordance = mean(
+    sign(BETA_posterior) == sign(BETA_gwas_aligned),
+    na.rm = TRUE
+  ) * 100
+), by = significance]
+```
+
+### Triple Check that PanUKB loneliness is GrCh38 
+- should be - i lifted this for METAL and MR
+
+```{r eval=FALSE, include=FALSE}
+library(data.table)
+
+head(pan_loneliness[, .(SNP, CHR, BP, A1, A2)], 20)
+
+names(pan_loneliness)
+
+attributes(pan_loneliness)
+```
+```{r eval=FALSE, include=FALSE}
+ld_ref <- fread(
+  "/gpfs/gibbs/pi/polimanti/LDSC_1000G/g1000_eur.bim",
+  header = FALSE,
+  col.names = c("CHR", "SNP", "CM", "BP", "A1", "A2")
+)
+
+build_check <- merge(
+  pan_loneliness[, .(SNP, CHR, BP)],
+  ld_ref[, .(SNP, CHR, BP)],
+  by = "SNP",
+  suffixes = c("_pan", "_ref")
+)
+
+build_check[, .(
+  N_matched = .N,
+  Same_CHR = mean(CHR_pan == CHR_ref) * 100,
+  Same_BP = mean(BP_pan == BP_ref) * 100,
+  Different_BP = mean(BP_pan != BP_ref) * 100
+)]
+```
+```{r eval=FALSE, include=FALSE}
+build_check[
+  CHR_pan != CHR_ref,
+  .N,
+  by = .(CHR_pan, CHR_ref)
+][order(-N)]
+```
+```{r eval=FALSE, include=FALSE}
+build_check[, CHR_pan := as.character(CHR_pan)]
+build_check[, CHR_ref := as.character(CHR_ref)]
+
+build_check[CHR_pan == "X", CHR_pan := "23"]
+build_check[CHR_ref == "X", CHR_ref := "23"]
+
+build_check[, .(
+  N_matched = .N,
+  Same_CHR = mean(CHR_pan == CHR_ref) * 100,
+  Same_BP = mean(BP_pan == BP_ref) * 100,
+  Exact_match = mean(
+    CHR_pan == CHR_ref & BP_pan == BP_ref
+  ) * 100
+)]
+```
+```{r eval=FALSE, include=FALSE}
+build_check[
+  CHR_pan %in% as.character(1:22) &
+  CHR_ref %in% as.character(1:22),
+  .(
+    N_matched = .N,
+    Same_CHR = mean(CHR_pan == CHR_ref) * 100,
+    Same_BP = mean(BP_pan == BP_ref) * 100,
+    Exact_match = mean(
+      CHR_pan == CHR_ref & BP_pan == BP_ref
+    ) * 100
+  )
+]
+```
+```{r eval=FALSE, include=FALSE}
+pan_loneliness[
+  SNP %in% c("rs429358", "rs7412", "rs7903146", "rs9939609"),
+  .(SNP, CHR, BP)
+]
+```
+### AFTER RUNNING SEQUENTIAL PRS-CS
+- after running, run notebook from here 
+
+```{r combine chromosomes, include=FALSE}
+library(data.table)
+
+prscs_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/prscs/panukb_loneliness"
+
+files <- list.files(
+  prscs_dir,
+  pattern = "^panukb_loneliness_pst_eff_.*_chr[0-9]+\\.txt$",
+  full.names = TRUE
+)
+
+stopifnot(length(files) == 22L)
+
+prscs_weights <- rbindlist(
+  lapply(files, function(f) {
+    fread(
+      f,
+      header = FALSE,
+      col.names = c("CHR", "SNP", "BP", "A1", "A2", "BETA")
+    )
+  })
+)
+
+setorder(prscs_weights, CHR, BP)
+
+head(prscs_weights)
+dim(prscs_weights)
+```
+
+
+```{r genomewide qc, echo=FALSE}
+stopifnot(
+  setequal(unique(prscs_weights$CHR), 1:22),
+  !anyDuplicated(prscs_weights$SNP),
+  all(is.finite(prscs_weights$BETA)),
+  !anyNA(prscs_weights),
+  all(prscs_weights$A1 %in% c("A", "C", "G", "T")),
+  all(prscs_weights$A2 %in% c("A", "C", "G", "T")),
+  all(prscs_weights$A1 != prscs_weights$A2)
+)
+
+prscs_qc <- prscs_weights[, .(
+  N_SNPs = .N,
+  Mean_BETA = mean(BETA),
+  SD_BETA = sd(BETA),
+  Mean_abs_BETA = mean(abs(BETA)),
+  Min_BETA = min(BETA),
+  Max_BETA = max(BETA)
+), by = CHR]
+
+print(prscs_qc)
+
+cat("Total SNPs:", nrow(prscs_weights), "\n")
+```
+
+```{r visualize weights, include=FALSE}
+
+summary(prscs_weights$BETA)
+
+quantile(
+  prscs_weights$BETA,
+  probs = c(0, 0.001, 0.01, 0.05, 0.5, 0.95, 0.99, 0.999, 1)
+)
+
+sum(prscs_weights$BETA == 0)
+
+library(ggplot2)
+
+beta_limits <- quantile(
+  prscs_weights$BETA,
+  probs = c(0.005, 0.995),
+  na.rm = TRUE
+)
+
+p <- ggplot(prscs_weights, aes(x = BETA)) +
+  geom_histogram(
+    bins = 100,
+    fill = "#0279EE",
+    color = NA
+  ) +
+  facet_wrap(~ CHR, scales = "free_y") +
+  coord_cartesian(xlim = beta_limits) +
+  labs(
+    title = "PanUKB loneliness PRS-CS posterior weights",
+    x = "Posterior effect estimate",
+    y = "Number of SNPs"
+  ) +
+  theme_bw()
+
+print(p)
+```
+
+```{r plot on log scale, echo=FALSE}
+ggplot(
+  prscs_weights[BETA != 0],
+  aes(x = abs(BETA))
+) +
+  geom_histogram(
+    bins = 100,
+    fill = "#0279EE",
+    color = NA
+  ) +
+  scale_x_log10() +
+  facet_wrap(~ CHR, scales = "free_y") +
+  labs(
+    title = "Distribution of absolute PRS-CS posterior weights",
+    x = "Absolute posterior effect estimate (log scale)",
+    y = "Number of SNPs"
+  ) +
+  theme_bw()
+```
+- looks good
+
+
+### Perform Liftover
+
+```{r load chain}
+library(rtracklayer)
+library(GenomicRanges)
+library(data.table)
+
+chain <- import.chain(
+  "/vast/palmer/pi/polimanti/ellen_m/immune_data/metal_ldsc_pipeline/loneliness_metal/reference/hg19ToHg38.over.chain"
+)
+
+head(names(chain))
+length(chain)
+
+# validate chain
+test_gr37 <- GRanges(
+  seqnames = c("chr19", "chr19", "chr10", "chr16"),
+  ranges = IRanges(
+    start = c(45411941, 45412079, 114758349, 53820527),
+    width = 1
+  ),
+  strand = "+"
+)
+
+names(test_gr37) <- c(
+  "rs429358", "rs7412", "rs7903146", "rs9939609"
+)
+
+test_gr38 <- liftOver(test_gr37, chain)
+
+print(test_gr38)
+
+stopifnot(
+  all(lengths(test_gr38) == 1),
+  all(
+    start(unlist(test_gr38)) ==
+      c(44908684, 44908822, 112998590, 53786615)
+  )
+)
+
+
+# check weights
+weights <- copy(prscs_weights)
+
+setnames(weights, "BP", "BP_GRCh37")
+
+weights[, CHR := sub("^chr", "", as.character(CHR))]
+weights[, row_id := .I]
+
+stopifnot(
+  !anyDuplicated(weights$SNP),
+  !anyNA(weights),
+  all(weights$CHR %in% as.character(1:22)),
+  all(is.finite(weights$BETA)),
+  all(weights$BP_GRCh37 > 0),
+  all(weights$A1 %in% c("A", "C", "G", "T")),
+  all(weights$A2 %in% c("A", "C", "G", "T"))
+)
+
+head(names(chain))
+```
+
+```{r perform liftover}
+# Identify chromosome naming convention
+chr_prefix <- if ("chr1" %in% names(chain)) "chr" else ""
+
+stopifnot(
+  all(paste0(chr_prefix, weights$CHR) %in% names(chain))
+)
+
+# Create GRCh37 genomic ranges
+gr37 <- GRanges(
+  seqnames = paste0(chr_prefix, weights$CHR),
+  ranges = IRanges(
+    start = weights$BP_GRCh37,
+    width = 1
+  ),
+  strand = "+"
+)
+
+# Perform liftover
+lifted <- liftOver(gr37, chain)
+
+# Record number of mappings per SNP
+weights[, N_mappings := lengths(lifted)]
+
+# Liftover success summary
+liftover_qc <- weights[, .(
+  Total_SNPs = .N,
+  Unmapped = sum(N_mappings == 0),
+  Unique_mapping = sum(N_mappings == 1),
+  Multiple_mappings = sum(N_mappings > 1),
+  Success_pct = 100 * mean(N_mappings == 1)
+)]
+
+print(liftover_qc)
+```
+
+```{r extract unique mappings}
+keep <- lengths(lifted) == 1
+
+gr38 <- unlist(lifted[keep], use.names = FALSE)
+
+weights38 <- copy(weights[keep])
+
+weights38[, CHR_GRCh38 :=
+  sub("^chr", "", as.character(seqnames(gr38)))]
+
+weights38[, BP_GRCh38 := start(gr38)]
+
+weights38[, Lifted_strand := as.character(strand(gr38))]
+
+stopifnot(nrow(weights38) == length(gr38))
+
+head(weights38)
+```
+
+```{r adjust for reversals}
+complement <- function(x) {
+  chartr("ACGT", "TGCA", x)
+}
+
+weights38[, A1_GRCh38 := A1]
+weights38[, A2_GRCh38 := A2]
+
+weights38[Lifted_strand == "-", `:=`(
+  A1_GRCh38 = complement(A1),
+  A2_GRCh38 = complement(A2)
+)]
+
+# Inspect strand-reversed variants
+head(weights38[Lifted_strand == "-"])
+```
+```{r post-liftover qc}
+# Overall QC
+weights38[, .(
+  N_SNPs = .N,
+  Chromosome_changed = sum(CHR != CHR_GRCh38),
+  Position_changed = sum(BP_GRCh37 != BP_GRCh38),
+  Strand_flipped = sum(Lifted_strand == "-"),
+  Missing_positions = sum(is.na(BP_GRCh38)),
+  Duplicate_rsIDs = sum(duplicated(SNP)),
+  Beta_changed = sum(BETA != weights$BETA[row_id])
+)]
+
+# QC by chromosome
+liftover_chr_qc <- weights38[, .(
+  N_SNPs = .N,
+  Position_changed = sum(BP_GRCh37 != BP_GRCh38),
+  Strand_flipped = sum(Lifted_strand == "-"),
+  Chromosome_changed = sum(CHR != CHR_GRCh38)
+), by = CHR]
+
+print(liftover_chr_qc)
+
+# Inspect variants that changed chromosome
+weights38[CHR != CHR_GRCh38]
+
+# Create allele-order-independent variant identifier
+weights38[, variant_key := paste(
+  CHR_GRCh38,
+  BP_GRCh38,
+  pmin(A1_GRCh38, A2_GRCh38),
+  pmax(A1_GRCh38, A2_GRCh38),
+  sep = ":"
+)]
+
+# Inspect duplicate position-allele combinations
+duplicate_variants <- weights38[
+  duplicated(variant_key) |
+  duplicated(variant_key, fromLast = TRUE)
+]
+
+print(duplicate_variants)
+
+# Count palindromic SNPs
+weights38[, Palindromic :=
+  paste0(A1_GRCh38, A2_GRCh38) %in%
+  c("AT", "TA", "CG", "GC")
+]
+
+table(weights38$Palindromic)
+```
+```{r vadidate build}
+known_positions <- data.table(
+  SNP = c("rs429358", "rs7412", "rs7903146", "rs9939609"),
+  Expected_GRCh37 = c(
+    45411941, 45412079, 114758349, 53820527
+  ),
+  Expected_GRCh38 = c(
+    44908684, 44908822, 112998590, 53786615
+  )
+)
+
+build_validation <- merge(
+  weights38[, .(SNP, CHR, BP_GRCh37, BP_GRCh38)],
+  known_positions,
+  by = "SNP"
+)
+
+build_validation[, `:=`(
+  GRCh37_match = BP_GRCh37 == Expected_GRCh37,
+  GRCh38_match = BP_GRCh38 == Expected_GRCh38
+)]
+
+print(build_validation)
+
+stopifnot(
+  all(build_validation$GRCh37_match),
+  all(build_validation$GRCh38_match)
+)
+```
+
+#### Export Weights
+```{r}
+# Exclude chromosome changes and ambiguous duplicate mappings
+weights38_final <- weights38[
+  CHR == CHR_GRCh38 &
+  !variant_key %in% duplicate_variants$variant_key,
+  .(
+    SNP,
+    CHR_GRCh37 = CHR,
+    BP_GRCh37,
+    A1_GRCh37 = A1,
+    A2_GRCh37 = A2,
+    CHR_GRCh38,
+    BP_GRCh38,
+    A1_GRCh38,
+    A2_GRCh38,
+    BETA,
+    Lifted_strand,
+    Palindromic,
+    variant_key
+  )
+]
+
+# Final QC
+stopifnot(
+  !anyDuplicated(weights38_final$SNP),
+  !anyDuplicated(weights38_final$variant_key),
+  !anyNA(weights38_final),
+  all(is.finite(weights38_final$BETA))
+)
+
+cat("Original SNP count:", nrow(prscs_weights), "\n")
+cat("Final SNP count:", nrow(weights38_final), "\n")
+cat(
+  "Retention percentage:",
+  100 * nrow(weights38_final) / nrow(prscs_weights),
+  "\n"
+)
+
+# Export posterior weights
+fwrite(
+  weights38_final,
+  file.path(prscs_dir, "panukb_loneliness_prscs_GRCh38.tsv"),
+  sep = "\t"
+)
+
+# Export QC summaries
+fwrite(
+  liftover_qc,
+  file.path(prscs_dir, "prscs_liftover_qc.tsv"),
+  sep = "\t"
+)
+
+fwrite(
+  liftover_chr_qc,
+  file.path(prscs_dir, "prscs_liftover_chr_qc.tsv"),
+  sep = "\t"
+)
+```
+

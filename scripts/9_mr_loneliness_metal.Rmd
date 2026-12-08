@@ -2,7 +2,9 @@
 title: "MR Loneliness METAL"
 author: "Ellen Martin"
 date: "2026-11-24"
-output: html_document
+output:
+  html_document: default
+  pdf_document: default
 ---
 
 ## MR Results using Loneliness METAL (PanUKB + AoU)
@@ -12,14 +14,14 @@ output: html_document
 - there is also significant heterogeneity
 - there may be tentative effects of Depression --> Triglycerides and Depression --> T2D.
 - but we need sensitivity analyses including:
-  - PRESSO (for outlier removal)
+  - PRESSO (for outlier removal and outlier-adjusted IVW estimates)
   - MRLap (to account for sample overlap specifically with PanUKB Loneliness and Triglycerides)
   - CAUSE (to account for overlap and see if the causal model fits better than the shared)
   - LCV (more robust to false positives)
 
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(include = FALSE)
+library(knitr)
 input_rds <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_all_pair_results.rds"
 
 
@@ -30,111 +32,9 @@ pair_results <- readRDS(input_rds)
 
 ```
 
-#### Plot 3 Forest Plots
 
-```{r eval=FALSE, include=FALSE}
-# Three TSMR forest plots (AoU, PanUKB, METAL loneliness)
-# colour = MR method; lighter/open points = relaxed 5e-6 threshold
+### Two-Sample MR with Metal Loneliness 
 
-library(ggplot2)
-library(dplyr)
-
-d <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_main_results.csv",
-              stringsAsFactors = FALSE) %>%
-  filter(result_status == "completed", threshold == "stringent_5e8") %>%
-  mutate(
-    pair = paste(exposure, "\u2192", outcome),
-    method = factor(method,
-                    levels = c("Inverse variance weighted", "Weighted median",
-                               "Weighted mode", "MR Egger")),
-    est = b, lo = b - qnorm(0.975) * se, hi = b + qnorm(0.975) * se
-  )
-
-sources <- c("AoU Loneliness", "PanUKB Loneliness", "METAL Loneliness")
-
-method_cols <- c(
-  "Inverse variance weighted" = "#1B9E77",
-  "Weighted median"           = "#D95F02",
-  "Weighted mode"             = "#7570B3",
-  "MR Egger"                  = "#E7298A"
-)
-
-## ---- Egger intercept flags (p < 0.05 at either SNP threshold) ----------------
-qeg <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/twosamplemr_Q_egger_summary.csv",
-                stringsAsFactors = FALSE)
-flagged <- qeg %>%
-  filter(test == "Egger intercept", p_value < 0.05) %>%
-  mutate(pair = paste(exposure, "\u2192", outcome)) %>%
-  pull(pair) %>%
-  unique()
-
-for (src in sources) {
-  # row order: loneliness bidirectional pairs adjacent (forward first),
-  # then all remaining pairs bidirectionally (T2D<->Dep, TG<->Dep, TG<->T2D)
-  outcomes <- c("Triglycerides", "Depression", "Type 2 Diabetes")
-  rows <- as.vector(t(cbind(paste(src, "\u2192", outcomes),
-                            paste(outcomes, "\u2192", src))))
-  rows <- c(rows,
-            "Type 2 Diabetes \u2192 Depression", "Depression \u2192 Type 2 Diabetes",
-            "Triglycerides \u2192 Depression", "Depression \u2192 Triglycerides",
-            "Triglycerides \u2192 Type 2 Diabetes", "Type 2 Diabetes \u2192 Triglycerides")
-
-  sub <- d %>%
-    filter(paste(exposure, "\u2192", outcome) %in% rows) %>%
-    mutate(
-      pair = factor(pair, levels = rev(rows)),
-      pair_lab = factor(ifelse(as.character(pair) %in% flagged,
-                               paste0(as.character(pair), "\u2020"),
-                               as.character(pair)),
-                        levels = rev(ifelse(rows %in% flagged,
-                                            paste0(rows, "\u2020"), rows)))
-    )
-
-  stopifnot(nrow(sub) == 48)
-
-  p <- ggplot(sub, aes(x = est, y = pair_lab, colour = method)) +
-    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
-    geom_pointrange(aes(xmin = lo, xmax = hi),
-                    position = position_dodge2(width = 0.7, padding = 0.4),
-                    linewidth = 0.5, size = 0.5, fatten = 3.2) +
-    scale_colour_manual(values = method_cols, name = "MR method") +
-    guides(colour = guide_legend(order = 1, nrow = 1)) +
-    labs(
-      title = paste("Two-sample MR estimates:", src),
-      subtitle = "All tested directions, stringent SNP threshold (P < 5e-8)",
-      x = "MR effect estimate (b), with approximate 95% CI",
-      y = NULL,
-      caption = "\u2020 Significant MR-Egger intercept (p < 0.05): directional horizontal pleiotropy."
-    ) +
-    theme_bw(base_family = "Liberation Sans", base_size = 13) +
-    theme(
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold"),
-      legend.position = "bottom",
-      legend.box = "vertical",
-      plot.caption = element_text(size = 9, colour = "grey30")
-    )
-  
-  fname <- tolower(gsub(" ", "_", src))
-  ggsave(file.path("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/",
-                   paste0("forest_TSMR_", fname, ".svg")), p,
-         width = 10.5, height = 6.5)
-  ggsave(file.path("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources/",
-                   paste0("forest_TSMR_", fname, ".png")), p,
-         width = 10.5, height = 6.5, dpi = 300)
-  cat("done:", fname, "\n")
-}
-
-
-
-```
-
-### Metal Loneliness 
-```{r eval=FALSE, include=FALSE}
-p
-```
-
-#### Extract Egger and Q Statistics
 ```{r include=FALSE}
 library(data.table)
 
@@ -211,7 +111,7 @@ knitr::kable(egger_summary)
 ```{r echo=FALSE}
 knitr::kable(q_summary)
 ```
-### PRESSO Results 
+#### PRESSO Results 
 - read them in after cluster runs all 24 pairs, and plot outlier-adjusted IVW estimate on all three plots
 
 ```{r generate summary csv, eval=FALSE, include=FALSE}
@@ -501,4 +401,745 @@ plots <- setNames(
 # Display the plots in the current R session.
 for (p in plots) print(p)
 ```
+### Latent Causal Variable Analysis
 
+- From LCV, we get no FDR-significant estimated Genetic Causal Proportion, but there is a trend for Triglycerides -> Loneliness only using the AoU Loneliness GWAS
+- And perhaps evidence of a causal effect of T2D on Triglycerides 
+- But overall, LCV suggests that causal effects identified by TwoSampleMR are more likely reflecting horizontal pleiotropy and genetic correlation.
+
+```{r loading lcv results, echo=FALSE}
+lcv_summary <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/lcv/lcv_results_summary.csv")
+lcv_plot_data <- copy(as.data.table(lcv_summary))
+
+
+lcv_plot_data[, `:=`(
+  GCP = as.numeric(GCP),
+  ci_low = as.numeric(GCP_CI_low_approx),
+  ci_high = as.numeric(GCP_CI_high_approx),
+  comparison = paste(trait1, "\u2192", trait2)
+)]
+
+knitr::kable(lcv_plot_data)
+```
+
+```{r plot LCV results, echo=FALSE}
+library(data.table)
+library(ggplot2)
+
+lcv_plot_data <- copy(as.data.table(lcv_summary))
+
+lcv <- lcv_plot_data %>%
+  mutate(
+    src = case_when(
+      grepl("AoU", pair_id) ~ "AoU",
+      grepl("PanUKB", pair_id) ~ "PanUKB",
+      grepl("METAL", pair_id) ~ "METAL",
+      TRUE ~ ""
+    ),
+    fwd_compat = p_fully_causal_trait1_to_trait2 >= 0.05,
+    rev_compat = p_fully_causal_trait2_to_trait1 >= 0.05,
+    dir_cat = case_when(
+      fwd_compat & rev_compat ~ "both",
+      fwd_compat              ~ "forward",
+      rev_compat              ~ "reverse",
+      TRUE                    ~ "sharing"
+    ),
+    dir_symbol = c(both = "\u2194", forward = "\u2192",
+                   reverse = "\u2190", sharing = "\u2022")[dir_cat],
+    label = paste0(trait1, " \u2192 ", trait2),
+    pair_group = case_when(
+      grepl("Depression", trait2) & grepl("Loneliness", trait1) ~ "Loneliness - Depression",
+      grepl("T2D", trait2) & grepl("Loneliness", trait1) ~ "Loneliness - T2D",
+      grepl("Triglycerides", trait2) & grepl("Loneliness", trait1) ~ "Loneliness - TG",
+      TRUE ~ "none"
+    )
+  )
+
+lcv <- lcv %>%
+  filter(
+    !grepl("Loneliness", trait1, ignore.case = TRUE) &
+      !grepl("Loneliness", trait2, ignore.case = TRUE) |
+      src == "METAL"
+  )
+
+# order rows: group by pair, AoU/PanUKB/METAL within pair
+ord <- lcv %>%
+  arrange(match(pair_group, c("Loneliness - TG" ,"Loneliness - Depression", 
+                              "Loneliness - T2D", "Depression - T2D",
+                              "Depression - TG", "T2D - TG")),
+          match(src, c("AoU", "PanUKB", "METAL", "")))
+lcv <- ord %>%
+  mutate(label = factor(label, levels = rev(label)))
+
+n <- nrow(lcv)
+src_cols <- c("AoU" = "#0072B2", "PanUKB" = "#E69F00",
+              "METAL" = "#009E73", "none" = "grey50")
+
+p_lcv <- ggplot(lcv, aes(x = GCP, y = label, colour = src)) +
+  geom_vline(xintercept = -1, colour = "grey70") +
+  geom_vline(xintercept = 1, colour = "grey70") +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+  geom_pointrange(aes(xmin = GCP_CI_low_approx, xmax = GCP_CI_high_approx),
+                  linewidth = 0.55, size = 0.5, fatten = 3) +
+  # FDR q column
+  geom_text(aes(x = 1.42, label = sprintf("%.2f", GCP_P_FDR)),
+            colour = "black", size = 3.1, fontface = "plain") +
+  # directional category column
+  geom_text(aes(x = 1.68, label = dir_symbol),
+            colour = "black", size = 4.5) +
+  # column headers
+  annotate("text", x = 1.42, y = n + 0.7, label = "FDR p",
+           size = 3.3, fontface = "bold") +
+  annotate("text", x = 1.68, y = n + 0.7, label = "Direction",
+           size = 3.3, fontface = "bold") +
+  scale_colour_manual(values = src_cols, name = "Loneliness GWAS",
+                      breaks = c("AoU", "PanUKB", "METAL")) +
+  scale_x_continuous(breaks = c(-1, 0, 1),
+                     labels = c("-1\n(full reverse)", "0\n(sharing)",
+                                "+1\n(full forward)")) +
+  coord_cartesian(xlim = c(-1.15, 1.15), clip = "off") +
+  labs(
+    title = "LCV genetic causality proportion (GCP)",
+    subtitle = "LCV, all trait pairs and loneliness GWAS sources",
+    x = NULL, y = NULL,
+    caption = paste0(
+      "Direction column (from fully-causal tests, p < 0.05):\n",
+      "\u2192 full forward causality (trait1 \u2192 trait2) compatible, reverse rejected | ",
+      "\u2190 reverse compatible, forward rejected\n",
+      "\u2022 both extremes rejected (consistent with shared architecture only) | ",
+      "\u2194 both compatible (uninformative).\n",
+      "FDR q: Benjamini-Hochberg-corrected p for H0: GCP = 0 (no partial genetic causality)."
+    )
+  ) +
+  theme_bw(base_family = "Liberation Sans", base_size = 12) +
+  theme(
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    legend.position = "top",
+    plot.margin = margin(r = 140),
+    plot.caption = element_text(size = 8.5, colour = "grey30", hjust = 0)
+  )
+
+p_lcv
+```
+```{r eval=FALSE, include=FALSE}
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/lcv/p_lcv.png",
+       p_lcv,
+       height = 9,
+       width = 9)
+```
+
+### MRLap Estimates
+
+```{r importing mrlap summary data}
+mrlap_summary <- read.csv("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/mrlap_all_sources_5e8_v2/mrlap_all_pairs_summary.csv")
+head(mrlap_summary)
+```
+```{r plotting mrlap, echo=FALSE}
+library(data.table)
+library(ggplot2)
+
+d <- as.data.table(copy(mrlap_summary))
+d[, pair := paste(exposure, "\u2192", outcome)]
+
+plot_data <- rbindlist(list(
+  d[, .(
+    exposure, outcome, pair,
+    corrected_p = as.numeric(corrected_p),
+    effect_type = "Observed",
+    estimate = as.numeric(observed_effect),
+    se = as.numeric(observed_se)
+  )],
+  d[, .(
+    exposure, outcome, pair,
+    corrected_p = as.numeric(corrected_p),
+    effect_type = "Corrected",
+    estimate = as.numeric(corrected_effect),
+    se = as.numeric(corrected_se)
+  )]
+))
+
+plot_data <- plot_data[
+  is.finite(estimate) & is.finite(se) & se >= 0
+]
+plot_data[, `:=`(
+  ci_low = estimate - 1.96 * se,
+  ci_high = estimate + 1.96 * se,
+  pair_label = ifelse(
+    is.finite(corrected_p) & corrected_p < 0.05,
+    paste0(pair, " *"),
+    pair
+  )
+)]
+
+mrlap_summary <- as.data.table(copy(mrlap_summary))
+
+# Adjust the corrected-effect p-values across all 24 directed comparisons.
+mrlap_summary[, corrected_p_FDR := p.adjust(
+  as.numeric(corrected_p),
+  method = "BH"
+)]
+
+# Match the adjusted p-values to the plotted pairs.
+fdr_lookup <- setNames(
+  mrlap_summary$corrected_p_FDR,
+  paste(mrlap_summary$exposure, "\u2192", mrlap_summary$outcome)
+)
+
+plot_data[, corrected_p_FDR := unname(fdr_lookup[pair])]
+plot_data[, pair_label := ifelse(
+  is.finite(corrected_p_FDR) & corrected_p_FDR < 0.05,
+  paste0(pair, " *"),
+  pair
+)]
+
+####
+
+effect_cols <- c("Observed" = "grey75", "Corrected" = "grey35")
+pd <- position_dodge(width = 0.65)
+
+make_mrlap_plot <- function(loneliness_trait) {
+  outcomes <- c("Triglycerides", "Depression", "Type 2 Diabetes")
+
+  loneliness_pairs <- unlist(lapply(outcomes, function(other) {
+    c(
+      paste(other, "\u2192", loneliness_trait),
+      paste(loneliness_trait, "\u2192", other)
+    )
+  }))
+
+  core_pairs <- c(
+    "Triglycerides \u2192 Type 2 Diabetes",
+    "Type 2 Diabetes \u2192 Triglycerides",
+    "Depression \u2192 Type 2 Diabetes",
+    "Type 2 Diabetes \u2192 Depression",
+    "Triglycerides \u2192 Depression",
+    "Depression \u2192 Triglycerides"
+  )
+
+  ordered_pairs <- c(loneliness_pairs, core_pairs)
+
+  # Keep only this loneliness GWAS's pairs and the shared core-trait pairs.
+  sub <- copy(plot_data)[pair %chin% ordered_pairs]
+
+  pair_labels <- unique(sub[, .(pair, pair_label)])
+  ordered_labels <- pair_labels$pair_label[
+    match(ordered_pairs, pair_labels$pair)
+  ]
+  ordered_labels <- ordered_labels[!is.na(ordered_labels)]
+
+  sub[, pair_label := factor(pair_label, levels = rev(ordered_labels))]
+  sub[, effect_type := factor(effect_type, levels = c("Observed", "Corrected"))]
+
+  ggplot(sub, aes(x = estimate, y = pair_label, colour = effect_type)) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55") +
+    geom_errorbar(
+      aes(xmin = ci_low, xmax = ci_high),
+      orientation = "y",
+      width = 0.18,
+      position = pd,
+      linewidth = 0.6
+    ) +
+    geom_point(size = 2.8, position = pd) +
+    scale_colour_manual(values = effect_cols, name = "MRlap estimate") +
+    labs(
+      x = "MR effect estimate with approximate 95% CI",
+      y = NULL,
+      title = paste("MRlap estimates with", loneliness_trait),
+      subtitle = "* FDR-adjusted corrected-effect p < 0.05"
+    ) +
+    theme_bw(base_size = 12) +
+    theme(
+      panel.grid.major.y = element_blank(),
+      legend.position = "top"
+    )
+}
+
+p_mrlap_aou <- make_mrlap_plot("AoU Loneliness")
+p_mrlap_panukb <- make_mrlap_plot("PanUKB Loneliness")
+p_mrlap_metal <- make_mrlap_plot("METAL Loneliness")
+
+p_mrlap_aou
+p_mrlap_panukb
+p_mrlap_metal
+```
+- mrlap provides further evidence of a causal effect of depression on Loneliness (stronger than the effect of Loneliness --> Depression)
+- there may potentially be a pathway where Depression and Loneliness are correlated, and then causally impact both T2D and Triglycerides, with an indirect pathway through T2D/Triglycerides. 
+- hard to establish this though. 
+
+#### Combining MRLap with All other Methods
+
+```{r plot-forest-with-mrlap, echo=FALSE}
+library(ggplot2)
+library(dplyr)
+
+results_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/bidirectional_all_sources"
+
+# TwoSampleMR estimates at the stringent threshold.
+d <- read.csv(
+  file.path(results_dir, "twosamplemr_main_results.csv"),
+  stringsAsFactors = FALSE
+) %>%
+  filter(
+    result_status == "completed",
+    threshold == "stringent_5e8"
+  ) %>%
+  mutate(
+    pair = paste(exposure, "\u2192", outcome),
+    method = as.character(method),
+    est = as.numeric(b),
+    se = as.numeric(se),
+    lo = est - qnorm(0.975) * se,
+    hi = est + qnorm(0.975) * se
+  )
+
+# Egger intercept comparisons flagged at nominal p < 0.05.
+qeg <- read.csv(
+  file.path(results_dir, "twosamplemr_Q_egger_summary.csv"),
+  stringsAsFactors = FALSE
+)
+
+flagged <- qeg %>%
+  filter(test == "Egger intercept", p_value < 0.05) %>%
+  mutate(pair = paste(exposure, "\u2192", outcome)) %>%
+  pull(pair) %>%
+  unique()
+
+# MR-PRESSO outlier-adjusted estimates.
+presso <- read.csv(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/presso_all_sources_5e8/mrpresso_all_sources_5e8_summary.csv",
+  stringsAsFactors = FALSE
+)
+
+# MRlap corrected estimates; adjust corrected-effect p-values across all 24 pairs.
+mrlap <- read.csv(
+  "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/mrlap_all_sources_5e8_v2/mrlap_all_pairs_summary.csv",
+  stringsAsFactors = FALSE
+) %>%
+  mutate(
+    pair = paste(exposure, "\u2192", outcome),
+    corrected_effect = as.numeric(corrected_effect),
+    corrected_se = as.numeric(corrected_se),
+    corrected_p = as.numeric(corrected_p),
+    corrected_p_FDR = p.adjust(corrected_p, method = "BH")
+  )
+
+mrlap_sig <- mrlap %>%
+  filter(is.finite(corrected_p_FDR), corrected_p_FDR < 0.05) %>%
+  pull(pair) %>%
+  unique()
+
+# Add * for FDR-significant MRlap results and † for nominally significant
+# MR-Egger intercepts.
+mark_pair <- function(x) {
+  paste0(
+    x,
+    ifelse(x %in% mrlap_sig, "*", ""),
+    ifelse(x %in% flagged, "\u2020", "")
+  )
+}
+
+method_levels <- c(
+  "Inverse variance weighted",
+  "Weighted median",
+  "Weighted mode",
+  "MR Egger",
+  "MR-PRESSO outlier-corrected",
+  "MRlap corrected IVW"
+)
+
+method_cols <- c(
+  "Inverse variance weighted" = "#1B9E77",
+  "Weighted median" = "#D95F02",
+  "Weighted mode" = "#7570B3",
+  "MR Egger" = "#E7298A",
+  "MR-PRESSO outlier-corrected" = "#1F78B4",
+  "MRlap corrected IVW" = "grey25"
+)
+
+make_tsmr_forest_plot <- function(src, d, presso, mrlap, results_dir) {
+  outcomes <- c("Triglycerides", "Depression", "Type 2 Diabetes")
+
+  # Keep each loneliness pair's directions adjacent, followed by the core pairs.
+  rows <- as.vector(t(cbind(
+    paste(src, "\u2192", outcomes),
+    paste(outcomes, "\u2192", src)
+  )))
+  rows <- c(
+    rows,
+    "Type 2 Diabetes \u2192 Depression",
+    "Depression \u2192 Type 2 Diabetes",
+    "Triglycerides \u2192 Depression",
+    "Depression \u2192 Triglycerides",
+    "Triglycerides \u2192 Type 2 Diabetes",
+    "Type 2 Diabetes \u2192 Triglycerides"
+  )
+
+  label_levels <- rev(mark_pair(rows))
+
+  # Main TwoSampleMR estimates.
+  sub <- d %>%
+    filter(pair %in% rows) %>%
+    mutate(
+      pair_lab = factor(mark_pair(pair), levels = label_levels),
+      method = factor(method, levels = method_levels)
+    )
+
+  if (nrow(sub) != 48L) {
+    stop(
+      "Expected 48 TwoSampleMR estimates for ", src,
+      "; found ", nrow(sub), ". Check the results CSV and method labels."
+    )
+  }
+
+  # MR-PRESSO estimates after removing detected outlier variants.
+  presso_sub <- presso %>%
+    mutate(
+      pair = paste(exposure, "\u2192", outcome),
+      outlier_adjusted_ivw_b = as.numeric(outlier_adjusted_ivw_b),
+      outlier_adjusted_ivw_se = as.numeric(outlier_adjusted_ivw_se)
+    ) %>%
+    filter(
+      pair %in% rows,
+      is.finite(outlier_adjusted_ivw_b),
+      is.finite(outlier_adjusted_ivw_se)
+    ) %>%
+    transmute(
+      pair,
+      pair_lab = factor(mark_pair(pair), levels = label_levels),
+      method = "MR-PRESSO outlier-corrected",
+      est = outlier_adjusted_ivw_b,
+      lo = est - qnorm(0.975) * outlier_adjusted_ivw_se,
+      hi = est + qnorm(0.975) * outlier_adjusted_ivw_se
+    ) %>%
+    mutate(method = factor(method, levels = method_levels))
+
+  # MRlap corrected estimates and approximate 95% confidence intervals.
+  mrlap_sub <- mrlap %>%
+    filter(
+      pair %in% rows,
+      is.finite(corrected_effect),
+      is.finite(corrected_se)
+    ) %>%
+    transmute(
+      pair,
+      pair_lab = factor(mark_pair(pair), levels = label_levels),
+      method = "MRlap corrected IVW",
+      est = corrected_effect,
+      lo = est - qnorm(0.975) * corrected_se,
+      hi = est + qnorm(0.975) * corrected_se
+    ) %>%
+    mutate(method = factor(method, levels = method_levels))
+
+  plot_data <- bind_rows(sub, presso_sub, mrlap_sub)
+
+  # Numeric y positions let the alternating bands span each full plot row.
+  y_levels <- rev(mark_pair(rows))
+  plot_data$pair_y <- match(as.character(plot_data$pair_lab), y_levels)
+
+  x_range <- range(c(plot_data$lo, plot_data$hi), na.rm = TRUE, finite = TRUE)
+  x_pad <- max(diff(x_range) * 0.04, 0.01)
+
+  band_data <- data.frame(pair_y = seq_along(y_levels))
+  band_data <- band_data[band_data$pair_y %% 2L == 0L, ]
+  band_data$xmin <- x_range[1] - x_pad
+  band_data$xmax <- x_range[2] + x_pad
+  
+  plot_data <- dplyr::bind_rows(sub, presso_sub, mrlap_sub)
+plot_data <- as.data.frame(plot_data)
+
+y_levels <- rev(mark_pair(rows))
+plot_data$pair_y <- match(as.character(plot_data$pair_lab), y_levels)
+
+x_range <- range(c(plot_data$lo, plot_data$hi), na.rm = TRUE, finite = TRUE)
+x_pad <- max(diff(x_range) * 0.04, 0.01)
+
+band_data <- data.frame(
+  pair_y = seq_along(y_levels),
+  xmin = x_range[1] - x_pad,
+  xmax = x_range[2] + x_pad
+)
+band_data <- band_data[band_data$pair_y %% 2L == 0L, , drop = FALSE]
+
+  p <- ggplot(plot_data, aes(x = est, y = pair_y, colour = method)) +
+    geom_rect(
+      data = band_data,
+      aes(
+        xmin = xmin, xmax = xmax,
+        ymin = pair_y - 0.5, ymax = pair_y + 0.5
+      ),
+      inherit.aes = FALSE,
+      fill = "grey95",
+      colour = NA
+    ) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+    geom_pointrange(
+      aes(xmin = lo, xmax = hi),
+      position = position_dodge2(width = 0.75, padding = 0.35),
+      linewidth = 0.5,
+      size = 0.5,
+      fatten = 3.2
+    ) +
+    scale_y_continuous(
+      breaks = seq_along(y_levels),
+      labels = y_levels,
+      expand = expansion(add = 0.5)
+    ) +
+    scale_colour_manual(
+      values = method_cols,
+      breaks = method_levels,
+      name = "Estimate"
+    ) +
+    guides(
+      colour = guide_legend(order = 1, ncol = 2, byrow = TRUE)
+    ) +
+    labs(
+      title = paste("MR estimates:", src),
+      subtitle = "SNP threshold P < 5e-8",
+      x = "MR effect estimate with approximate 95% CI",
+      y = NULL,
+      caption = paste(
+        "* MRlap corrected-effect p < 0.05 after BH adjustment across 24 pairs.",
+        "\u2020 Egger intercept p < 0.05 (nominal). MRlap and PRESSO use different instruments.",
+        sep = "\n"
+      )
+    ) +
+    theme_bw(base_family = "Liberation Sans", base_size = 12) +
+    theme(
+      panel.grid.minor = element_blank(),
+      panel.grid.major.y = element_blank(),
+      plot.title = element_text(face = "bold"),
+      legend.position = "bottom",
+      legend.text = element_text(size = 9),
+      legend.box.margin = margin(t = 4, b = 8),
+      plot.caption.position = "plot",
+      plot.caption = element_text(
+        size = 8,
+        colour = "grey30",
+        hjust = 0,
+        lineheight = 1.1,
+        margin = margin(t = 8)
+      ),
+      plot.margin = margin(t = 10, r = 16, b = 28, l = 12)
+    )
+
+  fname <- tolower(gsub(" ", "_", src))
+
+  ggsave(
+    file.path(results_dir, paste0("forest_TSMR_MRlap_", fname, ".svg")),
+    p,
+    width = 8,
+    height = 11
+  )
+  ggsave(
+    file.path(results_dir, paste0("forest_TSMR_MRlap_", fname, ".png")),
+    p,
+    width = 8,
+    height = 11,
+    dpi = 300
+  )
+
+  message("Saved: ", fname)
+  p
+}
+
+sources <- c("AoU Loneliness", "PanUKB Loneliness", "METAL Loneliness")
+
+plots <- setNames(
+  lapply(
+    sources,
+    make_tsmr_forest_plot,
+    d = d,
+    presso = presso,
+    mrlap = mrlap,
+    results_dir = results_dir
+  ),
+  sources
+)
+
+# Display all three plots in the current R session.
+for (p in plots) print(p)
+```
+### MR CAUSE
+
+```{r cause-summary-and-plot, echo=FALSE}
+library(data.table)
+library(ggplot2)
+
+library(data.table)
+library(ggplot2)
+
+cause_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/all_pairs_build_matched_p1e-3/pair_results"
+
+summary_files <- list.files(
+  cause_dir,
+  pattern = "summary\\.csv$",
+  recursive = TRUE,
+  full.names = TRUE
+)
+
+if (length(summary_files) == 0L) {
+  stop("No CAUSE summary CSV files found in: ", cause_dir)
+}
+
+cause_plot_data <- rbindlist(lapply(summary_files, fread), fill = TRUE)
+
+#cause_plot_data <- copy(as.data.table(cause_summary))
+
+required <- c(
+  "trait1", "trait2", "run_status",
+  "causal_gamma_median", "causal_gamma_ci_low", "causal_gamma_ci_high",
+  "model_comparison_p"
+)
+missing <- setdiff(required, names(cause_plot_data))
+if (length(missing)) {
+  stop("CAUSE summary is missing columns: ", paste(missing, collapse = ", "))
+}
+
+cause_plot_data[, `:=`(
+  trait1 = as.character(trait1),
+  trait2 = as.character(trait2),
+  gamma = as.numeric(causal_gamma_median),
+  ci_low = as.numeric(causal_gamma_ci_low),
+  ci_high = as.numeric(causal_gamma_ci_high),
+  model_comparison_p = as.numeric(model_comparison_p)
+)]
+
+# Standardize names for display and identify which loneliness source each row uses.
+cause_plot_data[, `:=`(
+  trait1_std = trimws(trait1),
+  trait2_std = trimws(trait2)
+)]
+
+cause_plot_data[, loneliness_source := fcase(
+  grepl("metal", paste(trait1, trait2), ignore.case = TRUE), "METAL",
+  grepl("panukb", paste(trait1, trait2), ignore.case = TRUE), "PanUKB",
+  grepl("aou", paste(trait1, trait2), ignore.case = TRUE), "AoU",
+  default = NA_character_
+)]
+
+cause_plot_data[, trait1_std := fifelse(
+  grepl("loneliness|lone", trait1_std, ignore.case = TRUE), "Loneliness",
+  fifelse(
+    grepl("^t2d$|type 2 diabetes", trait1_std, ignore.case = TRUE), "T2D",
+    fifelse(
+      grepl("^tg$|triglycerides", trait1_std, ignore.case = TRUE),
+      "Triglycerides",
+      trait1_std
+    )
+  )
+)]
+
+cause_plot_data[, trait2_std := fifelse(
+  grepl("loneliness|lone", trait2_std, ignore.case = TRUE), "Loneliness",
+  fifelse(
+    grepl("^t2d$|type 2 diabetes", trait2_std, ignore.case = TRUE), "T2D",
+    fifelse(
+      grepl("^tg$|triglycerides", trait2_std, ignore.case = TRUE),
+      "Triglycerides",
+      trait2_std
+    )
+  )
+)]
+
+cause_plot_data[, comparison := paste(trait1_std, "\u2192", trait2_std)]
+
+# Desired top-to-bottom order. Reverse factor levels because ggplot draws
+# the first discrete level at the bottom.
+pair_order <- c(
+  "Loneliness \u2192 Triglycerides",
+  "Triglycerides \u2192 Loneliness",
+  "Loneliness \u2192 Depression",
+  "Depression \u2192 Loneliness",
+  "Loneliness \u2192 T2D",
+  "T2D \u2192 Loneliness",
+  "T2D \u2192 Depression",
+  "Depression \u2192 T2D",
+  "Triglycerides \u2192 Depression",
+  "Depression \u2192 Triglycerides",
+  "Triglycerides \u2192 T2D",
+  "T2D \u2192 Triglycerides"
+)
+
+cause_plot_data[, comparison := factor(comparison, levels = rev(pair_order))]
+
+make_cause_plot <- function(source) {
+  # Include every non-loneliness pair, plus only this plot's loneliness pairs.
+  d <- cause_plot_data[
+    run_status == "completed" &
+      (is.na(loneliness_source) | loneliness_source == source) &
+      is.finite(gamma) & is.finite(ci_low) & is.finite(ci_high) &
+      !is.na(comparison)
+  ]
+
+  if (nrow(d) == 0L) {
+    warning("No completed CAUSE estimates found for ", source)
+    return(NULL)
+  }
+
+  # If the summary has duplicate entries for a pair, retain one row per pair.
+  d <- d[!duplicated(comparison)]
+
+  d[, model_fit := fifelse(
+    is.finite(model_comparison_p) & model_comparison_p < 0.05,
+    "Causal model favored (p < 0.05)",
+    "No evidence causal model fits better"
+  )]
+
+  ggplot(d, aes(x = gamma, y = comparison, colour = model_fit)) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+    geom_errorbar(
+      aes(xmin = ci_low, xmax = ci_high),
+      orientation = "y",
+      width = 0.18,
+      linewidth = 0.6
+    ) +
+    geom_point(size = 2.8) +
+    scale_colour_manual(
+      values = c(
+        "Causal model favored (p < 0.05)" = "#1976D2",
+        "No evidence causal model fits better" = "grey35"
+      ),
+      name = "Model comparison"
+    ) +
+    scale_y_discrete(limits = rev(pair_order), drop = FALSE) +
+    labs(
+      title = paste("CAUSE estimates:", source, "Loneliness"),
+      subtitle = "Causal-model gamma medians with credible intervals",
+      x = "Causal effect estimate (gamma)",
+      y = NULL
+    ) +
+    theme_bw(base_size = 12) +
+    theme(
+      panel.grid.major.y = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold"),
+      legend.position = "bottom"
+    )
+}
+
+p_cause_metal <- make_cause_plot("METAL")
+p_cause_panukb <- make_cause_plot("PanUKB")
+p_cause_aou <- make_cause_plot("AoU")
+
+p_cause_metal
+p_cause_panukb
+p_cause_aou
+```
+```{r exporint cause plots, eval=FALSE, include=FALSE}
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/cause_gamma_forest_metal_loneliness.png",
+       p_cause_metal,
+       height = 11,
+       width = 8)
+
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/cause_gamma_forest_panukb_loneliness.png",
+       p_cause_panukb,
+       height = 11,
+       width = 8)
+
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/cause_gamma_forest_aou_loneliness.png",
+       p_cause_aou,
+       height = 11,
+       width = 8)
+
+```

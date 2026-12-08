@@ -1662,19 +1662,30 @@ write.csv(med_tab_aou, "results/genomic_sem/mediation_paths_aou.csv", row.names 
 
 ```{r plot mediation AoU, echo=FALSE}
 med_plot_df_aou <- med_tab_aou
-med_plot_df_aou$mediator <- factor(med_plot_df_aou$mediator, levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT"))
-med_plot_df_aou$outcome  <- factor(med_plot_df_aou$outcome,
-                               levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"))
+
+med_plot_df_aou$mediator <- factor(
+  med_plot_df_aou$mediator,
+  levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
+)
+
+med_plot_df_aou$outcome <- factor(
+  med_plot_df_aou$outcome,
+  levels = c("T2D", "ASTHMA", "ADHD", "ANX", "PTSD", "DEP")
+)
 
 p_med_sensitivity <- ggplot(med_plot_df_aou, aes(x = ind_est, y = outcome,
-                                 color = ind_p_FDR_BH < 0.05)) +
+                                 shape = ind_p_FDR_BH < 0.05)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey55") +
   geom_pointrange(aes(xmin = ind_est - 1.96 * ind_se,
                       xmax = ind_est + 1.96 * ind_se),
-                  linewidth = 0.4) +
+                  linewidth = 0.4, color = "black") +
   facet_wrap(~ mediator, nrow = 1) +
-  scale_color_manual(values = c("grey40", "#0279EE"),
-                     labels = c("FDR > 0.05", "FDR < 0.05"), name = NULL) +
+  scale_y_discrete(limits = rev) +
+  scale_shape_manual(
+    values = c(`FALSE` = 1, `TRUE` = 16),
+    labels = c("FDR ≥ 0.05", "FDR < 0.05"),
+    name = NULL
+  ) +
   labs(x = "Indirect effect (a x b), 95% CI", y = NULL,
        title = "Genetic associations with Loneliness (AoU), mediated by immune biomarkers",
        subtitle = "Adjusting for income and BMI") +
@@ -1684,6 +1695,14 @@ p_med_sensitivity <- ggplot(med_plot_df_aou, aes(x = ind_est, y = outcome,
         strip.background = element_rect(fill = "grey92"))
 
 p_med_sensitivity
+```
+
+```{r save aou indirect plot, eval=FALSE, include=FALSE}
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/genomic_sem/aou_mediation.png",
+       p_med_sensitivity,
+       height = 6,
+       width = 10
+)
 ```
 
 - none of the mediations were significant at FDR (though T2D shows a trend for triglycerides and interleukin 6, and ADHD for triglycerides)

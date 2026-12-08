@@ -7,14 +7,17 @@ suppressPackageStartupMessages(library(data.table))
 
 # Munged GWAS files used in the LCV comparisons.
 gwas_files <- c(
-  Loneliness = "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Loneliness_isolation_PanUKB.sumstats.gz",
-  Triglycerides = "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Triglycerides.sumstats.gz",
-  Depression = "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Depression_PGC.sumstats.gz",
-  T2D = "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Type_2_Diabetes.sumstats.gz"
+  "AoU Loneliness" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/UCLA_loneliness_scale_eur.sumstats.gz",
+  "PanUKB Loneliness" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Loneliness_isolation_PanUKB.sumstats.gz",
+  "METAL Loneliness" = "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Loneliness_METAL.sumstats.gz",
+  Triglycerides = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Triglycerides.sumstats.gz",
+  Depression = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Depression_PGC.sumstats.gz",
+  T2D = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/munged/Type_2_Diabetes.sumstats.gz"
 )
 
+
 ld_score_dir <- "/gpfs/gibbs/pi/polimanti/LDSC_files/eur_w_ld_chr"
-output_rds <- "/vast/palmer/scratch/polimanti/ejm96/lcv/lcv_inputs_aligned_ordered.rds"
+output_rds <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/lcv/lcv_inputs_aligned_ordered.rds"
 
 
 # Read the LCV fields, report data quality, and return usable SNP rows.
@@ -31,7 +34,7 @@ read_lcv_gwas <- function(trait, path) {
     stop(trait, " is missing required columns: ", paste(missing, collapse = ", "))
   }
   
-  cat("Columns: ", paste(header, collapse = ", "), "\n", sep = "")
+  cat("Columns: ", paste(header, collapse = ",   "), "\n", sep = "")
   x <- fread(path, select = required, showProgress = TRUE)
   x[, `:=`(
     SNP = as.character(SNP),
@@ -44,36 +47,34 @@ read_lcv_gwas <- function(trait, path) {
   valid <- !is.na(x$SNP) & nzchar(x$SNP) &
     x$A1 %chin% c("A", "C", "G", "T") &
     x$A2 %chin% c("A", "C", "G", "T") &
-   is.finite(x$Z) & is.finite(x$N) & x$N > 0
-
+    is.finite(x$Z) & is.finite(x$N) & x$N > 0
+  
   cat("Rows: ", format(nrow(x), big.mark = ","),
-     "\nUsable rows: ", format(sum(valid), big.mark = ","),
-     "\nExcluded rows: ", format(sum(!valid), big.mark = ","), "\n", sep = "")
-
+      "\nUsable rows: ", format(sum(valid), big.mark = ","),
+      "\nExcluded rows: ", format(sum(!valid), big.mark = ","), "\n", sep = "")
+  
   x <- x[valid]
-
+  
   # Remove all records for repeated SNP IDs rather than selecting an arbitrary one.
   duplicated_ids <- x[, .N, by = SNP][N > 1L, SNP]
- if (length(duplicated_ids)) {
-   cat("Removing all records for ", length(duplicated_ids),
+  if (length(duplicated_ids)) {
+    cat("Removing all records for ", length(duplicated_ids),
         " duplicated SNP IDs.\n", sep = "")
     x <- x[!SNP %chin% duplicated_ids]
   }
-
+  
   if (!nrow(x)) stop("No usable unique SNPs remain for ", trait)
-
+  
   cat("Usable unique SNPs: ", format(nrow(x), big.mark = ","),
-     "\nN column: min=", signif(min(x$N), 7),
-     "; median=", signif(median(x$N), 7),
-     "; max=", signif(max(x$N), 7),
-     "; distinct values=", uniqueN(x$N), "\n", sep = "")
+      "\nN column: min=", signif(min(x$N), 7),
+      "; median=", signif(median(x$N), 7),
+      "; max=", signif(max(x$N), 7),
+      "; distinct values=", uniqueN(x$N), "\n", sep = "")
   cat("Example usable rows:\n")
   print(x[seq_len(min(5L, nrow(x)))])
-
+  
   x
 }
-
-
 
 
 valid_lcv_rows <- lapply(names(gwas_files), function(trait) {
@@ -157,14 +158,20 @@ attach_l2_and_order <- function(x, label) {
   x
 }
 
-# Specify one input direction per unique trait pair.
+# Specify the 12 directed LCV comparisons.
 pair_specs <- list(
-  T2D_to_TG = c("T2D", "Triglycerides"),
-  TG_to_Loneliness = c("Triglycerides", "Loneliness"),
+  AoU_Loneliness_to_Depression = c("AoU Loneliness", "Depression"),
+  PanUKB_Loneliness_to_Depression = c("PanUKB Loneliness", "Depression"),
+  METAL_Loneliness_to_Depression = c("METAL Loneliness", "Depression"),
+  AoU_Loneliness_to_Triglycerides = c("AoU Loneliness", "Triglycerides"),
+  PanUKB_Loneliness_to_Triglycerides = c("PanUKB Loneliness", "Triglycerides"),
+  METAL_Loneliness_to_Triglycerides = c("METAL Loneliness", "Triglycerides"),
+  AoU_Loneliness_to_T2D = c("AoU Loneliness", "T2D"),
+  PanUKB_Loneliness_to_T2D = c("PanUKB Loneliness", "T2D"),
+  METAL_Loneliness_to_T2D = c("METAL Loneliness", "T2D"),
   Depression_to_T2D = c("Depression", "T2D"),
-  T2D_to_Loneliness = c("T2D", "Loneliness"),
-  Loneliness_to_Depression = c("Loneliness", "Depression"),
-  Depression_to_TG = c("Depression", "Triglycerides")
+  Depression_to_TG = c("Depression", "Triglycerides"),
+  T2D_to_TG = c("T2D", "Triglycerides")
 )
 
 lcv_inputs <- lapply(names(pair_specs), function(pair_name) {
@@ -181,3 +188,4 @@ saveRDS(lcv_inputs, output_rds)
 cat("\nSaved LCV inputs to: ", output_rds, "\n", sep = "")
 cat("Input columns by comparison:\n")
 print(lapply(lcv_inputs, names))
+

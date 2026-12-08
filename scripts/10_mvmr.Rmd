@@ -1,0 +1,409 @@
+---
+title: "MVMR: Depression and T2D"
+author: "Ellen Martin"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = TRUE, warning = TRUE)
+```
+
+## Model questions
+
+1. Is Depression associated with T2D after accounting for Loneliness, Income, and BMI?
+2. Does that estimate change after additionally accounting for Triglycerides?
+
+The Depression coefficient is a conditional MVMR effect. Adding Triglycerides changes the estimand if TG is on a pathway between Depression and T2D.
+
+## Setup
+
+```{r setup-libraries}
+library(data.table)
+library(TwoSampleMR)
+library(MVMR)
+
+# Full GWAS files (not munged, but cleaned and prepared)
+PATH_DEPRESSION <- "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz"
+PATH_T2D <- "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz"
+PATH_BMI <- "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/009_BMI_GIANT_clean.tsv.gz"
+PATH_INCOME <- "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/031_Income_clean.tsv.gz"
+PATH_TG <- "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz"
+
+# rsID-mapped METAL Loneliness input created from CAUSE (so we don't need to re-map)
+CAUSE_RESULTS_DIR <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/all_pairs_build_matched_p1e-3"
+METAL_CACHE_DIR <- file.path(
+  CAUSE_RESULTS_DIR,
+  "build_matched_cache_v2",
+  "normalized_inputs"
+)
+
+# PLINK reference panel for clumping.
+PLINK_BIN <- "/vast/palmer/apps/avx2/software/PLINK/1.9b_6.21-x86_64/plink"
+LD_BFILE <- "/gpfs/gibbs/pi/polimanti/LDSC_1000G/g1000_eur"
+
+# Create new directory for MVMR results
+RESULTS_DIR <- "/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/mvmr"
+dir.create(RESULTS_DIR, recursive = TRUE, showWarnings = FALSE)
+
+# gwas-sig threshold
+MVMR_P_THRESHOLD <- 5e-8
+CLUMP_KB <- 10000
+CLUMP_R2 <- 0.001
+```
+
+## Read and prepare summary statistics
+
+The cleaned sumstats are expected to have `SNP`, `A1`, `A2`, `BETA`, and `SE` columns. `P` is used to select instruments; if absent, the code derives it from BETA and SE. A lot of this has already been done through the cleaning steps, but it's good to just do it again. 
+
+```{r read-sumstats}
+read_clean_sumstats <- function(path, label) {
+  if (!file.exists(path)) {
+    stop("File not found for ", label, ": ", path)
+  }
+
+  header <- names(fread(path, nrows = 0L, check.names = FALSE))
+  required <- c("SNP", "A1", "A2", "BETA", "SE")
+  missing <- setdiff(required, header)
+
+  if (length(missing)) {
+    stop(
+      label, " is missing required columns: ",
+      paste(missing, collapse = ", "),
+      ". Expected standardized cleaned sumstats."
+    )
+  }
+
+  selected <- c(required, intersect("P", header))
+  x <- fread(path, select = selected, check.names = FALSE)
+
+  x[, `:=`(
+    SNP = tolower(trimws(as.character(SNP))),
+    A1 = toupper(trimws(as.character(A1))),
+    A2 = toupper(trimws(as.character(A2))),
+    BETA = as.numeric(BETA),
+    SE = as.numeric(SE)
+  )]
+
+  if (!"P" %in% names(x)) {
+    x[, P := 2 * pnorm(-abs(BETA / SE))]
+  } else {
+    x[, P := as.numeric(P)]
+    missing_p <- !is.finite(P) & is.finite(BETA) & is.finite(SE) & SE > 0
+    x[missing_p, P := 2 * pnorm(-abs(BETA / SE))]
+  }
+
+  x <- x[
+    !is.na(SNP) & nzchar(SNP) &
+      A1 %chin% c("A", "C", "G", "T") &
+      A2 %chin% c("A", "C", "G", "T") &
+      is.finite(BETA) &
+      is.finite(SE) & SE > 0 &
+      is.finite(P) & P >= 0 & P <= 1
+  ]
+
+  # Exclude every occurrence of duplicated SNP IDs 
+  duplicated_ids <- x[, .N, by = SNP][N > 1L, SNP]
+  if (length(duplicated_ids)) {
+    x <- x[!SNP %chin% duplicated_ids]
+  }
+
+  if (!nrow(x)) stop("No usable variants remain for ", label)
+  x
+}
+
+# Use the most recently written mapped METAL cache, excluding its QC
+metal_cache_files <- list.files(
+  METAL_CACHE_DIR,
+  pattern = "^Loneliness_Metal_.*\\.rds$",
+  full.names = TRUE
+)
+metal_cache_files <- metal_cache_files[
+  !grepl("_qc\\.rds$", metal_cache_files)
+]
+
+if (!length(metal_cache_files)) {
+  stop("No rsID-mapped METAL Loneliness cache found in: ", METAL_CACHE_DIR)
+}
+
+metal_cache_file <- metal_cache_files[
+  which.max(file.info(metal_cache_files)$mtime)
+]
+message("Using mapped METAL Loneliness cache: ", metal_cache_file)
+
+loneliness <- as.data.table(readRDS(metal_cache_file))
+loneliness[, `:=`(
+  SNP = tolower(trimws(as.character(SNP))),
+  A1 = toupper(trimws(as.character(A1))),
+  A2 = toupper(trimws(as.character(A2))),
+  BETA = as.numeric(BETA),
+  SE = as.numeric(SE)
+)]
+loneliness[, P := 2 * pnorm(-abs(BETA / SE))]
+
+# Keep the same basic validity and duplicate-ID rules as the other traits.
+loneliness <- loneliness[
+  !is.na(SNP) & grepl("^rs[0-9]+$", SNP) &
+    A1 %chin% c("A", "C", "G", "T") &
+    A2 %chin% c("A", "C", "G", "T") &
+    is.finite(BETA) &
+    is.finite(SE) & SE > 0 &
+    is.finite(P) & P >= 0 & P <= 1
+]
+duplicate_metal_ids <- loneliness[, .N, by = SNP][N > 1L, SNP]
+if (length(duplicate_metal_ids)) {
+  loneliness <- loneliness[!SNP %chin% duplicate_metal_ids]
+}
+
+depression <- read_clean_sumstats(PATH_DEPRESSION, "Depression")
+t2d <- read_clean_sumstats(PATH_T2D, "T2D")
+bmi <- read_clean_sumstats(PATH_BMI, "BMI")
+income <- read_clean_sumstats(PATH_INCOME, "Income")
+triglycerides <- read_clean_sumstats(PATH_TG, "Triglycerides")
+
+exposures <- list(
+  Depression = depression,
+  Loneliness = loneliness,
+  Income = income,
+  BMI = bmi,
+  Triglycerides = triglycerides
+)
+
+vapply(exposures, nrow, integer(1))
+```
+
+## Clump and harmonize for one model
+
+For each model, SNPs are selected if associated with any included exposure at P < 5e-8, then clumped using the local European reference panel. Each exposure is harmonized to the same T2D outcome allele. Same as what we've done for TwoSampleMR.
+
+```{r mvmr-functions}
+if (!file.exists(PLINK_BIN)) stop("PLINK not found: ", PLINK_BIN)
+if (!all(file.exists(paste0(LD_BFILE, c(".bed", ".bim", ".fam"))))) {
+  stop("PLINK reference files not found for prefix: ", LD_BFILE)
+}
+
+clump_union_instruments <- function(exposure_names, threshold, model_name) {
+  p_rows <- rbindlist(lapply(exposure_names, function(nm) {
+    exposures[[nm]][P < threshold, .(SNP, P)]
+  }))
+
+  if (!nrow(p_rows)) {
+    stop("No variants pass the exposure threshold for ", model_name)
+  }
+
+  p_min <- p_rows[, .(P = min(P, na.rm = TRUE)), by = SNP]
+  p_min <- p_min[is.finite(P) & P < threshold]
+
+  clump_prefix <- file.path(
+    tempdir(),
+    paste0("mvmr_", gsub("[^A-Za-z0-9]+", "_", model_name))
+  )
+  clump_input <- paste0(clump_prefix, "_input.tsv")
+  fwrite(p_min, clump_input, sep = "\t")
+
+  plink_args <- c(
+    "--bfile", LD_BFILE,
+    "--clump", clump_input,
+    "--clump-snp-field", "SNP",
+    "--clump-field", "P",
+    "--clump-p1", format(threshold, scientific = FALSE),
+    "--clump-r2", as.character(CLUMP_R2),
+    "--clump-kb", as.character(CLUMP_KB),
+    "--out", clump_prefix
+  )
+
+  plink_output <- system2(
+    PLINK_BIN,
+    args = plink_args,
+    stdout = TRUE,
+    stderr = TRUE
+  )
+
+  status <- attr(plink_output, "status")
+  clumped_file <- paste0(clump_prefix, ".clumped")
+
+  if (!is.null(status) && status != 0L) {
+    stop("PLINK clumping failed for ", model_name, ":\n",
+         paste(plink_output, collapse = "\n"))
+  }
+  if (!file.exists(clumped_file)) {
+    stop("PLINK did not create its .clumped output for ", model_name)
+  }
+
+  clumped <- fread(clumped_file)
+  if (!"SNP" %in% names(clumped) || !nrow(clumped)) {
+    stop("No independent instruments were returned for ", model_name)
+  }
+
+  unlink(c(clump_input, clumped_file, paste0(clump_prefix, ".log")))
+  as.character(clumped$SNP)
+}
+
+harmonize_exposure_to_t2d <- function(exposure_name, snps) {
+  exp <- exposures[[exposure_name]][SNP %chin% snps]
+  out <- t2d[SNP %chin% snps]
+
+  exp[, trait_name := exposure_name]
+  out[, trait_name := "T2D"]
+
+  exp_formatted <- TwoSampleMR::format_data(
+    as.data.frame(exp),
+    type = "exposure",
+    snp_col = "SNP",
+    beta_col = "BETA",
+    se_col = "SE",
+    effect_allele_col = "A1",
+    other_allele_col = "A2",
+    pval_col = "P",
+    phenotype_col = "trait_name"
+  )
+
+  out_formatted <- TwoSampleMR::format_data(
+    as.data.frame(out),
+    type = "outcome",
+    snp_col = "SNP",
+    beta_col = "BETA",
+    se_col = "SE",
+    effect_allele_col = "A1",
+    other_allele_col = "A2",
+    pval_col = "P",
+    phenotype_col = "trait_name"
+  )
+
+  h <- as.data.table(
+    TwoSampleMR::harmonise_data(
+      exp_formatted,
+      out_formatted,
+      action = 3
+    )
+  )
+
+  h <- h[mr_keep %in% TRUE]
+  if (!nrow(h)) {
+    stop("No harmonized variants remain for ", exposure_name, " with T2D")
+  }
+
+  h[, .(
+    SNP,
+    beta_x = as.numeric(beta.exposure),
+    se_x = as.numeric(se.exposure),
+    beta_y = as.numeric(beta.outcome),
+    se_y = as.numeric(se.outcome)
+  )]
+}
+
+run_mvmr_model <- function(exposure_names, model_name) {
+  message("\nModel: ", model_name)
+  message("Exposures: ", paste(exposure_names, collapse = ", "))
+
+  snps <- clump_union_instruments(
+    exposure_names,
+    threshold = MVMR_P_THRESHOLD,
+    model_name = model_name
+  )
+
+  harmonized <- lapply(
+    exposure_names,
+    harmonize_exposure_to_t2d,
+    snps = snps
+  )
+  names(harmonized) <- exposure_names
+
+  # Keep SNPs present and harmonized for every exposure and the outcome.
+  wide <- Reduce(
+    function(x, y) merge(x, y, by = "SNP", all = FALSE, sort = FALSE),
+    lapply(seq_along(harmonized), function(i) {
+      h <- copy(harmonized[[i]])
+      nm <- names(harmonized)[i]
+
+      if (i == 1L) {
+        setnames(
+          h,
+          c("beta_x", "se_x", "beta_y", "se_y"),
+          c(
+            paste0("beta_", nm),
+            paste0("se_", nm),
+            "beta_T2D",
+            "se_T2D"
+          )
+        )
+      } else {
+        h[, c("beta_y", "se_y") := NULL]
+        setnames(
+          h,
+          c("beta_x", "se_x"),
+          c(paste0("beta_", nm), paste0("se_", nm))
+        )
+      }
+      h
+    })
+  )
+
+  if (nrow(wide) <= length(exposure_names)) {
+    stop(
+      model_name, " has only ", nrow(wide),
+      " complete instruments for ", length(exposure_names), " exposures."
+    )
+  }
+
+  beta_cols <- paste0("beta_", exposure_names)
+  se_cols <- paste0("se_", exposure_names)
+
+  r_input <- MVMR::format_mvmr(
+    BXGs = as.matrix(wide[, ..beta_cols]),
+    BYG = wide$beta_T2D,
+    seBXGs = as.matrix(wide[, ..se_cols]),
+    seBYG = wide$se_T2D,
+    RSID = wide$SNP
+  )
+
+  # The IVW MVMR estimate. This is preliminary until exposure-GWAS overlap
+  # and covariance assumptions have been reviewed.
+  ivw <- MVMR::ivw_mvmr(r_input)
+
+  list(
+    model = model_name,
+    exposures = exposure_names,
+    n_clumped = length(snps),
+    n_harmonized = nrow(wide),
+    input = r_input,
+    harmonized_data = wide,
+    ivw = ivw
+  )
+}
+```
+
+## Fit the two models
+
+- Model 1: Depression -> T2D (also considering Loneliness, Income and BMI)
+- Model 2: Depression -> T2D (also considering the above, and Triglycerides)
+
+```{r fit-mvmr}
+model1 <- run_mvmr_model(
+  exposure_names = c("Depression", "Loneliness", "Income", "BMI"),
+  model_name = "Depression + Loneliness + Income + BMI"
+)
+
+model2 <- run_mvmr_model(
+  exposure_names = c("Depression", "Loneliness", "Income", "BMI", "Triglycerides"),
+  model_name = "Depression + Loneliness + Income + BMI + Triglycerides"
+)
+
+model1$ivw
+model2$ivw
+
+cat("Model 1 clumped SNPs:", model1$n_clumped,
+    "| harmonized SNPs:", model1$n_harmonized, "\n")
+cat("Model 2 clumped SNPs:", model2$n_clumped,
+    "| harmonized SNPs:", model2$n_harmonized, "\n")
+
+saveRDS(
+  list(model1 = model1, model2 = model2),
+  file.path(RESULTS_DIR, "mvmr_depression_t2d_results.rds")
+)
+```
+
+## Instrument-strength and overlap notes
+
+The conditional F-statistics and heterogeneity diagnostics should be added after documenting overlap between the GWAS used for Depression, Loneliness, Income, BMI, TG, and T2D. Do not interpret diagnostics calculated with `gencov = 0` as definitive unless the relevant exposure-GWAS estimates are independent. The MVMR package allows covariance information to be supplied for its strength and validity diagnostics. [MVMR package manual](https://mrcieu.r-universe.dev/MVMR/doc/manual.pdf)
+
+Because the METAL Loneliness GWAS combines a case-control PanUKB phenotype and a continuous AoU phenotype, interpret its coefficient cautiously unless their effect scales were made compatible before meta-analysis.
