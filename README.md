@@ -63,8 +63,8 @@ Depending on the phenotype and available data, analyses may include:
 - Genetic correlation using LD Score Regression (LDSC)
 - Conditional and joint genetic analyses
 - Mendelian randomization and sensitivity analyses (CAUSE, PRESSO, LCV)
-- Genomic structural equation modeling where appropriate
 - Sensitivity analyses across phenotype definitions and cohorts
+- PRS-CS and OneSampleMR
 
 Additional observational analyses may examine relationships between immune biomarkers, loneliness, social determinants of health, and relevant clinical or behavioral covariates.
 
@@ -81,6 +81,7 @@ Additional observational analyses may examine relationships between immune bioma
 ```
 
 Large datasets and analysis outputs are stored separately and excluded from version control.
+
 
 Typical excluded directories include:
 
@@ -110,6 +111,7 @@ Analysis-specific software versions, reference panels, and computational require
 
 Large-scale genomic analyses are performed using the Yale University high-performance computing environment.
 
+This project also uses the AoU Researcher Workbench. 
 Common tools used in this project may include:
 
 - R
