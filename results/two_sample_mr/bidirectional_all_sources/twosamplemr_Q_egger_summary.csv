@@ -2,6 +2,9 @@ exposure,outcome,threshold,test,method,nsnp,estimate,se,statistic,df,p_value
 AoU Loneliness,Depression,relaxed_5e6,Cochran Q,MR Egger,,,,85.4200178559303,34,2.59598701309031e-06
 AoU Loneliness,Depression,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,87.2248467301077,35,2.38793642345391e-06
 AoU Loneliness,Depression,relaxed_5e6,Egger intercept,,,-0.00312771077663371,0.0036901918192646,,,0.402602475847349
+AoU Loneliness,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,165.367019907699,44,5.93494733163228e-16
+AoU Loneliness,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,170.681409518612,45,1.59821960967887e-16
+AoU Loneliness,Neutrophils,relaxed_5e6,Egger intercept,,,0.00264783450818601,0.00222670279576004,,,0.240767216830528
 AoU Loneliness,Triglycerides,relaxed_5e6,Cochran Q,MR Egger,,,,306.583704115249,44,4.75581718300563e-41
 AoU Loneliness,Triglycerides,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,306.968641781489,45,1.07376692348595e-40
 AoU Loneliness,Triglycerides,relaxed_5e6,Egger intercept,,,0.000673367563141675,0.00286487173644965,,,0.815265953499021
@@ -14,6 +17,9 @@ Depression,AoU Loneliness,relaxed_5e6,Egger intercept,,,-0.00126043645683743,0.0
 Depression,METAL Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,629.173946655521,304,7.60671576106927e-25
 Depression,METAL Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,631.107702325316,305,6.63140264439087e-25
 Depression,METAL Loneliness,relaxed_5e6,Egger intercept,,,0.00207210269287455,0.00214367552074524,,,0.334506323531846
+Depression,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,646.012099442221,139,2.4612020625273e-66
+Depression,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,648.090223294027,140,2.34962957517292e-66
+Depression,Neutrophils,relaxed_5e6,Egger intercept,,,-0.000958695770908207,0.00143369913763165,,,0.504804244065697
 Depression,PanUKB Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,511.674712901214,311,5.4067771558142e-12
 Depression,PanUKB Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,513.471764015491,312,4.86440537824317e-12
 Depression,PanUKB Loneliness,relaxed_5e6,Egger intercept,,,0.00208543582524714,0.00199541575831136,,,0.296782174089478
@@ -26,15 +32,39 @@ Depression,Type 2 Diabetes,relaxed_5e6,Egger intercept,,,-0.00080768904032487,0.
 METAL Loneliness,Depression,relaxed_5e6,Cochran Q,MR Egger,,,,339.944332422191,78,2.12240972687913e-34
 METAL Loneliness,Depression,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,365.1102313596,79,2.34640593646697e-38
 METAL Loneliness,Depression,relaxed_5e6,Egger intercept,,,0.00786650006940952,0.00327364760751818,,,0.0186378595510191
+METAL Loneliness,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,416.332647537886,88,4.02562244798436e-44
+METAL Loneliness,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,416.401868933147,89,8.56921941270528e-44
+METAL Loneliness,Neutrophils,relaxed_5e6,Egger intercept,,,-0.000211379292667344,0.00174751601262318,,,0.903998592557654
 METAL Loneliness,Triglycerides,relaxed_5e6,Cochran Q,MR Egger,,,,791.231530655842,88,1.37308209622779e-113
 METAL Loneliness,Triglycerides,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,791.764816408039,89,3.26096450119255e-113
 METAL Loneliness,Triglycerides,relaxed_5e6,Egger intercept,,,-0.00056044374441954,0.0023012430629546,,,0.808154272370204
 METAL Loneliness,Type 2 Diabetes,relaxed_5e6,Cochran Q,MR Egger,,,,681.445309747787,86,1.97754060703604e-93
 METAL Loneliness,Type 2 Diabetes,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,681.561491966187,87,5.31478964164201e-93
 METAL Loneliness,Type 2 Diabetes,relaxed_5e6,Egger intercept,,,-0.000574844844997557,0.00474730447291309,,,0.903903265305052
+Neutrophils,AoU Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,608.893374725654,459,3.18032284471419e-06
+Neutrophils,AoU Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,614.189092772472,460,1.85244394567405e-06
+Neutrophils,AoU Loneliness,relaxed_5e6,Egger intercept,,,0.00473102765421875,0.00236786719599427,,,0.0463048852265665
+Neutrophils,Depression,relaxed_5e6,Cochran Q,MR Egger,,,,1082.59534305786,417,1.23492138742469e-60
+Neutrophils,Depression,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,1093.46506596102,418,6.90529694860439e-62
+Neutrophils,Depression,relaxed_5e6,Egger intercept,,,0.00130921123821995,0.000639831383033445,,,0.0413651697064369
+Neutrophils,METAL Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,695.751606919142,459,5.55771849176419e-12
+Neutrophils,METAL Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,703.739453956623,460,1.69431949477938e-12
+Neutrophils,METAL Loneliness,relaxed_5e6,Egger intercept,,,0.00190539269559274,0.000830023507394833,,,0.0221494378208956
+Neutrophils,PanUKB Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,643.071456433793,488,2.82812667986629e-06
+Neutrophils,PanUKB Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,649.812124841797,489,1.38204976114547e-06
+Neutrophils,PanUKB Loneliness,relaxed_5e6,Egger intercept,,,0.00172147896455312,0.000761149460923661,,,0.0241562127142849
+Neutrophils,Triglycerides,relaxed_5e6,Cochran Q,MR Egger,,,,6910.33927711704,485,0
+Neutrophils,Triglycerides,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,7015.02482349862,486,0
+Neutrophils,Triglycerides,relaxed_5e6,Egger intercept,,,0.00191723465829013,0.000707311509602249,,,0.00695435353195194
+Neutrophils,Type 2 Diabetes,relaxed_5e6,Cochran Q,MR Egger,,,,4428.7739056839,439,0
+Neutrophils,Type 2 Diabetes,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,4568.07102436427,440,0
+Neutrophils,Type 2 Diabetes,relaxed_5e6,Egger intercept,,,0.00515091035413044,0.00138618890858912,,,0.000228653981577094
 PanUKB Loneliness,Depression,relaxed_5e6,Cochran Q,MR Egger,,,,178.729600157203,48,6.03597604923403e-17
 PanUKB Loneliness,Depression,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,205.095025291894,49,5.39561170357217e-21
 PanUKB Loneliness,Depression,relaxed_5e6,Egger intercept,,,0.00957613094794854,0.00359873866570664,,,0.0105646239660851
+PanUKB Loneliness,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,45.8204991762111,35,0.104235157877319
+PanUKB Loneliness,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,47.5221379599038,36,0.0947616877355413
+PanUKB Loneliness,Neutrophils,relaxed_5e6,Egger intercept,,,0.00107280827349184,0.000940988492321246,,,0.261992335717917
 PanUKB Loneliness,Triglycerides,relaxed_5e6,Cochran Q,MR Egger,,,,187.63932850411,35,8.86498251239546e-23
 PanUKB Loneliness,Triglycerides,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,188.637658190037,36,1.38061986458144e-22
 PanUKB Loneliness,Triglycerides,relaxed_5e6,Egger intercept,,,0.000753343811998645,0.00174575842059724,,,0.668731017358488
@@ -50,6 +80,9 @@ Triglycerides,Depression,relaxed_5e6,Egger intercept,,,0.00186271657581016,0.000
 Triglycerides,METAL Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,1088.90486133215,580,1.77199703380033e-33
 Triglycerides,METAL Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,1114.47759496613,581,5.50546158144066e-36
 Triglycerides,METAL Loneliness,relaxed_5e6,Egger intercept,,,0.00247011056268776,0.0006692814480197,,,0.000244728033439485
+Triglycerides,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,4559.30804173951,703,0
+Triglycerides,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,4843.99886993683,704,0
+Triglycerides,Neutrophils,relaxed_5e6,Egger intercept,,,0.00239239816440392,0.000361092549701221,,,6.88843267850692e-11
 Triglycerides,PanUKB Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,1101.20685954733,703,4.08725547966825e-20
 Triglycerides,PanUKB Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,1123.94944828007,704,7.46353086034957e-22
 Triglycerides,PanUKB Loneliness,relaxed_5e6,Egger intercept,,,0.00231931854642774,0.00060869150878948,,,0.000150930571882028
@@ -65,6 +98,9 @@ Type 2 Diabetes,Depression,relaxed_5e6,Egger intercept,,,0.00221571366103781,0.0
 Type 2 Diabetes,METAL Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,1174.55484852181,549,1.42017021167916e-47
 Type 2 Diabetes,METAL Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,1197.74534666247,550,3.99943820032486e-50
 Type 2 Diabetes,METAL Loneliness,relaxed_5e6,Egger intercept,,,0.00276807350313271,0.000840761968084629,,,0.00105747870693524
+Type 2 Diabetes,Neutrophils,relaxed_5e6,Cochran Q,MR Egger,,,,2525.45639431168,264,0
+Type 2 Diabetes,Neutrophils,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,2589.92043995284,265,0
+Type 2 Diabetes,Neutrophils,relaxed_5e6,Egger intercept,,,0.00210600325674044,0.000811275261973299,,,0.00996215741770804
 Type 2 Diabetes,PanUKB Loneliness,relaxed_5e6,Cochran Q,MR Egger,,,,1010.48009027988,570,4.98793229955535e-27
 Type 2 Diabetes,PanUKB Loneliness,relaxed_5e6,Cochran Q,Inverse variance weighted,,,,1029.09655484365,571,1.06339349945239e-28
 Type 2 Diabetes,PanUKB Loneliness,relaxed_5e6,Egger intercept,,,0.00258444189736373,0.000797525579935715,,,0.00126243670708235
@@ -74,6 +110,9 @@ Type 2 Diabetes,Triglycerides,relaxed_5e6,Egger intercept,,,0.00331154646802784,
 AoU Loneliness,Depression,stringent_5e8,Cochran Q,MR Egger,,,,15.1484587162094,5,0.0097464790327872
 AoU Loneliness,Depression,stringent_5e8,Cochran Q,Inverse variance weighted,,,,15.1486592922306,6,0.0191314639749686
 AoU Loneliness,Depression,stringent_5e8,Egger intercept,,,0.000101070390197941,0.0124217749860732,,,0.993822704354611
+AoU Loneliness,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,34.0647157792888,6,6.53656455869613e-06
+AoU Loneliness,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,37.0621520235935,7,4.56520088620612e-06
+AoU Loneliness,Neutrophils,stringent_5e8,Egger intercept,,,-0.00692013518915342,0.00952393365151655,,,0.494826991380054
 AoU Loneliness,Triglycerides,stringent_5e8,Cochran Q,MR Egger,,,,54.3961782791259,6,6.1372692849459e-10
 AoU Loneliness,Triglycerides,stringent_5e8,Cochran Q,Inverse variance weighted,,,,60.7361394086877,7,1.07595373691594e-10
 AoU Loneliness,Triglycerides,stringent_5e8,Egger intercept,,,-0.00965235690041414,0.0115424670434888,,,0.435048340151198
@@ -86,6 +125,9 @@ Depression,AoU Loneliness,stringent_5e8,Egger intercept,,,-0.0142271371484215,0.
 Depression,METAL Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,301.876933937219,126,1.82976862282251e-16
 Depression,METAL Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,302.043809732995,127,2.71627840051819e-16
 Depression,METAL Loneliness,stringent_5e8,Egger intercept,,,-0.00108979911895971,0.00412932884797,,,0.792275213053576
+Depression,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,264.264046145036,58,4.18993240870383e-28
+Depression,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,277.581321418488,59,4.64096567961534e-30
+Depression,Neutrophils,stringent_5e8,Egger intercept,,,-0.00441595642328672,0.00258298648604747,,,0.0926795640112841
 Depression,PanUKB Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,243.473434554986,129,4.65457667342538e-09
 Depression,PanUKB Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,243.516666363919,130,6.39267271970852e-09
 Depression,PanUKB Loneliness,stringent_5e8,Egger intercept,,,0.000584782489008432,0.00386387965541645,,,0.879939257363124
@@ -98,15 +140,39 @@ Depression,Type 2 Diabetes,stringent_5e8,Egger intercept,,,0.000364008972418003,
 METAL Loneliness,Depression,stringent_5e8,Cochran Q,MR Egger,,,,54.5519938017806,13,4.84214338323995e-07
 METAL Loneliness,Depression,stringent_5e8,Cochran Q,Inverse variance weighted,,,,55.0849937309326,14,8.37171000222711e-07
 METAL Loneliness,Depression,stringent_5e8,Egger intercept,,,0.00309514138320134,0.00868461467682517,,,0.727263394415657
+METAL Loneliness,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,72.1463282789912,17,9.18061457651639e-09
+METAL Loneliness,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,72.4595168363913,18,1.7257624606203e-08
+METAL Loneliness,Neutrophils,stringent_5e8,Egger intercept,,,-0.00120918534154367,0.00445115365679958,,,0.789157516709619
 METAL Loneliness,Triglycerides,stringent_5e8,Cochran Q,MR Egger,,,,335.644656723662,17,4.7271402762785e-61
 METAL Loneliness,Triglycerides,stringent_5e8,Cochran Q,Inverse variance weighted,,,,349.992913762664,18,2.28516157537603e-63
 METAL Loneliness,Triglycerides,stringent_5e8,Egger intercept,,,-0.00778830858542968,0.00913606087742975,,,0.405798185842041
 METAL Loneliness,Type 2 Diabetes,stringent_5e8,Cochran Q,MR Egger,,,,205.43900254346,16,6.29441212309412e-35
 METAL Loneliness,Type 2 Diabetes,stringent_5e8,Cochran Q,Inverse variance weighted,,,,211.20597414651,17,1.58214297480641e-35
 METAL Loneliness,Type 2 Diabetes,stringent_5e8,Egger intercept,,,-0.0110155652397974,0.0164366890050213,,,0.512299691503789
+Neutrophils,AoU Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,465.658458084649,326,5.7268131877108e-07
+Neutrophils,AoU Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,469.37808497349,327,3.84640377412494e-07
+Neutrophils,AoU Loneliness,stringent_5e8,Egger intercept,,,0.00495990557690396,0.00307360934089422,,,0.107558450626562
+Neutrophils,Depression,stringent_5e8,Cochran Q,MR Egger,,,,815.593051124658,293,8.29864325882545e-51
+Neutrophils,Depression,stringent_5e8,Cochran Q,Inverse variance weighted,,,,822.056818801089,294,1.72810333821183e-51
+Neutrophils,Depression,stringent_5e8,Egger intercept,,,0.00125976821471308,0.000826705306869267,,,0.128626779787189
+Neutrophils,METAL Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,512.704354170803,326,1.7223288569645e-10
+Neutrophils,METAL Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,517.337752256522,327,9.10808825480829e-11
+Neutrophils,METAL Loneliness,stringent_5e8,Egger intercept,,,0.00181487078054472,0.00105735446587433,,,0.0870340107106947
+Neutrophils,PanUKB Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,460.119405328122,344,2.74902490836283e-05
+Neutrophils,PanUKB Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,463.723912635521,345,1.97575784723981e-05
+Neutrophils,PanUKB Loneliness,stringent_5e8,Egger intercept,,,0.00155271282659596,0.000945854292473701,,,0.101587140412922
+Neutrophils,Triglycerides,stringent_5e8,Cochran Q,MR Egger,,,,5473.45605161757,341,0
+Neutrophils,Triglycerides,stringent_5e8,Cochran Q,Inverse variance weighted,,,,5519.44695354207,342,0
+Neutrophils,Triglycerides,stringent_5e8,Egger intercept,,,0.00157140119909311,0.000928335044017752,,,0.0914242099409679
+Neutrophils,Type 2 Diabetes,stringent_5e8,Cochran Q,MR Egger,,,,3822.83381064621,307,0
+Neutrophils,Type 2 Diabetes,stringent_5e8,Cochran Q,Inverse variance weighted,,,,3921.55416021015,308,0
+Neutrophils,Type 2 Diabetes,stringent_5e8,Egger intercept,,,0.00542482232801058,0.00192666273788578,,,0.00518263786946135
 PanUKB Loneliness,Depression,stringent_5e8,Cochran Q,MR Egger,,,,17.9697926861968,6,0.00630812971814573
 PanUKB Loneliness,Depression,stringent_5e8,Cochran Q,Inverse variance weighted,,,,40.0119073578922,7,1.2522022323848e-06
 PanUKB Loneliness,Depression,stringent_5e8,Egger intercept,,,0.0315321219565712,0.0116231134563718,,,0.0349719296861352
+PanUKB Loneliness,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,10.0233531622053,3,0.0183686645335871
+PanUKB Loneliness,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,10.026091345393,4,0.0399904627315392
+PanUKB Loneliness,Neutrophils,stringent_5e8,Egger intercept,,,-0.000127431785162499,0.00445135679488851,,,0.978959513829957
 PanUKB Loneliness,Triglycerides,stringent_5e8,Cochran Q,MR Egger,,,,9.85670926498624,3,0.0198242646296252
 PanUKB Loneliness,Triglycerides,stringent_5e8,Cochran Q,Inverse variance weighted,,,,15.4791424455344,4,0.00380396972338397
 PanUKB Loneliness,Triglycerides,stringent_5e8,Egger intercept,,,0.00543483307900642,0.00415460179750604,,,0.282027879718028
@@ -122,6 +188,9 @@ Triglycerides,Depression,stringent_5e8,Egger intercept,,,0.00182547669514778,0.0
 Triglycerides,METAL Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,812.188103197375,408,4.70657774506304e-29
 Triglycerides,METAL Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,825.336472478351,409,2.40391781040344e-30
 Triglycerides,METAL Loneliness,stringent_5e8,Egger intercept,,,0.00213126124413064,0.000829275760756726,,,0.0105230657952278
+Triglycerides,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,3728.13304771733,483,0
+Triglycerides,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,3994.6443568185,484,0
+Triglycerides,Neutrophils,stringent_5e8,Egger intercept,,,0.00278103903898689,0.000473283539355654,,,7.83605029114179e-09
 Triglycerides,PanUKB Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,817.727656331452,483,1.25596925701381e-19
 Triglycerides,PanUKB Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,828.775328634345,484,1.63077015944827e-20
 Triglycerides,PanUKB Loneliness,stringent_5e8,Egger intercept,,,0.00194096115265466,0.000759822638899602,,,0.010939950932522
@@ -137,6 +206,9 @@ Type 2 Diabetes,Depression,stringent_5e8,Egger intercept,,,0.00176294098253322,0
 Type 2 Diabetes,METAL Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,848.060302802211,380,9.36923997576819e-38
 Type 2 Diabetes,METAL Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,863.880153639637,381,1.68568101410074e-39
 Type 2 Diabetes,METAL Loneliness,stringent_5e8,Egger intercept,,,0.00279939996059949,0.00105144201942581,,,0.00808723366461132
+Type 2 Diabetes,Neutrophils,stringent_5e8,Cochran Q,MR Egger,,,,2212.86281167856,186,0
+Type 2 Diabetes,Neutrophils,stringent_5e8,Cochran Q,Inverse variance weighted,,,,2275.0326817961,187,0
+Type 2 Diabetes,Neutrophils,stringent_5e8,Egger intercept,,,0.00252903086906176,0.00110633059650726,,,0.0233838237032758
 Type 2 Diabetes,PanUKB Loneliness,stringent_5e8,Cochran Q,MR Egger,,,,709.390747639029,392,1.28619688822687e-20
 Type 2 Diabetes,PanUKB Loneliness,stringent_5e8,Cochran Q,Inverse variance weighted,,,,721.499041996359,393,1.09339260695041e-21
 Type 2 Diabetes,PanUKB Loneliness,stringent_5e8,Egger intercept,,,0.00255903957426105,0.000989316479402256,,,0.0100501891263415

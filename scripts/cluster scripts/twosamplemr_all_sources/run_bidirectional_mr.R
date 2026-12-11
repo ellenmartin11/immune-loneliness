@@ -42,7 +42,8 @@ TRAIT_PATHS <- c(
   "METAL Loneliness" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/loneliness_metal/Loneliness_PanUKB_AoU_METAL_combined.tsv.gz",
   "Triglycerides" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz",
   "Depression" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz",
-  "Type 2 Diabetes" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz"
+  "Type 2 Diabetes" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz",
+  "Neutrophils" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Neutrophils_METAL_combined.tsv.gz"
 )
 
 TRAIT_COORD_BUILD <- c(
@@ -51,10 +52,11 @@ TRAIT_COORD_BUILD <- c(
   "METAL Loneliness" = "GRCh38",
   "Triglycerides" = NA_character_,
   "Depression" = NA_character_,
-  "Type 2 Diabetes" = NA_character_
+  "Type 2 Diabetes" = NA_character_,
+  "Neutrophils" = NA_character_
 )
 
-CORE_TRAITS <- c("Triglycerides", "Depression", "Type 2 Diabetes")
+CORE_TRAITS <- c("Triglycerides", "Depression", "Type 2 Diabetes", "Neutrophils")
 LONELINESS_TRAITS <- c("AoU Loneliness", "PanUKB Loneliness", "METAL Loneliness")
 
 missing_paths <- TRAIT_PATHS[!file.exists(TRAIT_PATHS)]

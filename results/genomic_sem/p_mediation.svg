@@ -92,7 +92,7 @@
 <line x1='209.41' y1='223.21' x2='228.05' y2='223.21' style='stroke-width: 0.85; stroke: #666666; stroke-linecap: butt;' />
 <line x1='210.89' y1='174.02' x2='234.17' y2='174.02' style='stroke-width: 0.85; stroke: #666666; stroke-linecap: butt;' />
 <line x1='211.32' y1='124.83' x2='234.78' y2='124.83' style='stroke-width: 0.85; stroke: #666666; stroke-linecap: butt;' />
-<circle cx='215.78' cy='370.78' r='2.84' style='stroke-width: 1.42; stroke: #666666;' />
+<circle cx='215.78' cy='370.78' r='2.84' style='stroke-width: 1.42; stroke: none; fill: #666666;' />
 <circle cx='213.88' cy='321.59' r='2.84' style='stroke-width: 1.42; stroke: #666666;' />
 <circle cx='212.65' cy='272.40' r='2.84' style='stroke-width: 1.42; stroke: #666666;' />
 <circle cx='218.73' cy='223.21' r='2.84' style='stroke-width: 1.42; stroke: #666666;' />

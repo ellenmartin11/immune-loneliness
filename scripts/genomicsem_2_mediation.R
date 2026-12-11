@@ -92,9 +92,18 @@ fit_med <- function(mediator, outcome, covstruc = NULL,
        modelfit = um$modelfit, results = res)
 }
 
-## Assemble a table of mediation fits with BH-FDR across the indirect p-values
+# Apply BH-FDR across mediators within each exposure–outcome family.
 collect_mediation <- function(fits) {
   tab <- do.call(rbind, lapply(fits, function(f) f$summary))
-  tab$ind_p_FDR_BH <- p.adjust(tab$ind_p, method = "BH")
+  
+  tab$ind_p_FDR_BH <- NA_real_
+  
+  family <- interaction(tab$exposure, tab$outcome, drop = TRUE)
+  
+  for (fam in levels(family)) {
+    idx <- which(family == fam & is.finite(tab$ind_p))
+    tab$ind_p_FDR_BH[idx] <- p.adjust(tab$ind_p[idx], method = "BH")
+  }
+  
   tab
 }

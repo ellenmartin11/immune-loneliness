@@ -5,3 +5,4 @@ METAL Loneliness,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/lonelin
 Triglycerides,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz,,6843842,6843842,0,0
 Depression,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz,,7139607,7139607,0,7139607
 Type 2 Diabetes,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz,,16756962,16756962,0,16756962
+Neutrophils,/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Neutrophils_METAL_combined.tsv.gz,,6822600,6822600,0,0

@@ -99,6 +99,34 @@ fwrite(summary_table, output_csv)
 
 message("Saved: ", output_csv)
 ```
+
+```{r Check Pair Names for PRESSO}
+pair_info <- rbindlist(
+  lapply(names(pair_results), function(pair_name) {
+    s <- pair_results[[pair_name]]$sensitivity
+    if (is.null(s)) return(NULL)
+
+    s <- as.data.table(s)
+    if (!all(c("exposure", "outcome") %in% names(s))) return(NULL)
+
+    unique(s[, .(
+      pair_key = pair_name,
+      exposure,
+      outcome
+    )])
+  }),
+  fill = TRUE
+)
+
+neutrophil_pairs <- unique(pair_info[
+  grepl("neutrophil", exposure, ignore.case = TRUE) |
+    grepl("neutrophil", outcome, ignore.case = TRUE)
+])
+
+neutrophil_pairs[order(pair_key)]
+```
+
+
 ### Summary Table of MR Sensitivity Results
 
 #### Egger Intercept
@@ -111,6 +139,9 @@ knitr::kable(egger_summary)
 ```{r echo=FALSE}
 knitr::kable(q_summary)
 ```
+
+
+
 #### PRESSO Results 
 - read them in after cluster runs all 24 pairs, and plot outlier-adjusted IVW estimate on all three plots
 
@@ -1085,8 +1116,21 @@ make_cause_plot <- function(source) {
     "Causal model favored (p < 0.05)",
     "No evidence causal model fits better"
   )]
+  
+  d[, row_num := as.numeric(comparison)]
 
-  ggplot(d, aes(x = gamma, y = comparison, colour = model_fit)) +
+    ggplot(d, aes(x = gamma, y = comparison, colour = model_fit)) +
+      geom_rect(
+      data = data.frame(row = seq_along(pair_order)),
+      aes(
+        xmin = -Inf, xmax = Inf,
+        ymin = row - 0.5, ymax = row + 0.5,
+        fill = rep(c("grey95", "white"), length.out = length(pair_order))
+      ),
+      inherit.aes = FALSE,
+      colour = NA
+    ) +
+    scale_fill_identity() +
     geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
     geom_errorbar(
       aes(xmin = ci_low, xmax = ci_high),
@@ -1143,3 +1187,141 @@ ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/cau
        width = 8)
 
 ```
+
+## One-SampleMR Results 
+- from AoU 
+
+```{r echo=FALSE}
+mr_results <-fread("/vast/palmer/pi/polimanti/ellen_m/immune/results/one_sample_mr/AoU_results/onesample_mr_prscs_results.tsv")
+
+head(mr_results)
+
+```
+```{r echo=FALSE}
+
+library(dplyr)
+mr_plot_df <- bind_rows(
+
+  mr_results %>%
+    transmute(
+      outcome_label,
+      adjustment,
+      primary,
+      method = "One-sample MR",
+      beta,
+      CI_lower,
+      CI_upper,
+      p
+    ),
+
+  mr_results %>%
+    transmute(
+      outcome_label,
+      adjustment,
+      primary,
+      method = "Observational",
+      beta = obs_beta,
+      CI_lower = obs_CI_lower,
+      CI_upper = obs_CI_upper,
+      p = obs_p
+    )
+
+) %>%
+  mutate(
+    outcome_label = factor(
+      outcome_label,
+      levels = c("Depression", "T2D", "TG")
+    ),
+    adjustment = factor(
+      adjustment,
+      levels = rev(paste0("M", 1:4))
+    ),
+    method = factor(
+      method,
+      levels = c("Observational", "One-sample MR")
+    )
+  )
+
+p_mr_comparison <- ggplot(
+  mr_plot_df,
+  aes(
+    x = beta,
+    y = adjustment,
+    color = method,
+    shape = method
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed",
+    color = "grey55"
+  ) +
+  geom_pointrange(
+    aes(
+      xmin = CI_lower,
+      xmax = CI_upper
+    ),
+    position = position_dodge(width = 0.5),
+    linewidth = 0.4
+  ) +
+  facet_wrap(
+  ~ outcome_label,
+  scales = "free_x",
+  nrow = 1,
+  labeller = as_labeller(c(
+    "Depression" = "Depression\n(Probability difference)",
+    "T2D" = "T2D\n(Probability difference)",
+    "TG" = "Triglycerides\n(SD change)"
+      )
+    )
+  ) +
+  scale_y_discrete(
+    labels = c(
+      "M1" = "M1: Unadjusted",
+      "M2" = "M2: Age, sex",
+      "M3" = "M3: Age, sex, PCs",
+      "M4" = "M4: Age, sex, PCs,\nincome, BMI"
+    )
+  ) +
+  scale_color_manual(
+    values = c(
+      "Observational" = "grey40",
+      "One-sample MR" = "#0279EE"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      "Observational" = 16,
+      "One-sample MR" = 18
+    )
+  ) +
+  labs(
+    title = "2SLS Estimated Effect of Loneliness",
+    subtitle = "Effects on Depression, Type 2 Diabetes and Triglycerides",
+    x = "Effect per SD increase in loneliness (95% CI)",
+    y = NULL,
+    color = NULL,
+    shape = NULL
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    axis.text.y = element_text(
+      size = 10,
+      hjust = 1
+    )
+  )
+
+print(p_mr_comparison)
+```
+- One-Sample MR using PanUKB-Loneliness as a genetically derived instrument in AoU finds evidence of causal effects of loneliness on Depression, T2D and Triglycerides, adjusting for age, sex, top 10 genetic PCs, income and BMI
+
+```{r eval=FALSE, include=FALSE}
+ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/one_sample_mr/AoU_results/p_onesample_estimates.png",
+       p_mr_comparison,
+       height = 8,
+       width = 12)
+```
+

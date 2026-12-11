@@ -11,6 +11,10 @@ P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Inverse variance weighted,43,0.0230
 P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,MR Egger,43,0.0559282662057742,0.0528488189526914,0.296128177460254,relaxed_5e6,5e-06,completed
 P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Weighted median,43,0.00103357313404212,0.0117611599100606,0.929971890514513,relaxed_5e6,5e-06,completed
 P7wWQB,PhSypn,Type 2 Diabetes,AoU Loneliness,Weighted mode,43,-0.00147630218910677,0.021049973854006,0.944420510205861,relaxed_5e6,5e-06,completed
+TbpcwX,5layAD,Neutrophils,AoU Loneliness,Inverse variance weighted,46,0.0108182084642439,0.00583006711859236,0.0635121615614009,relaxed_5e6,5e-06,completed
+TbpcwX,5layAD,Neutrophils,AoU Loneliness,MR Egger,46,-0.0125156661010918,0.0204628760948852,0.543931462907466,relaxed_5e6,5e-06,completed
+TbpcwX,5layAD,Neutrophils,AoU Loneliness,Weighted median,46,0.00779299186607636,0.00500590980949035,0.11952787063366,relaxed_5e6,5e-06,completed
+TbpcwX,5layAD,Neutrophils,AoU Loneliness,Weighted mode,46,0.00579011267185456,0.0110206104620666,0.601891842488712,relaxed_5e6,5e-06,completed
 em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,Inverse variance weighted,37,0.0277455933182175,0.0201086990366728,0.167654199965674,relaxed_5e6,5e-06,completed
 em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,MR Egger,37,0.0149160926400706,0.0360223283264502,0.68134288667915,relaxed_5e6,5e-06,completed
 em2Pig,CjMbrU,Triglycerides,PanUKB Loneliness,Weighted median,37,0.0217817653457206,0.0147344046010033,0.139329403818562,relaxed_5e6,5e-06,completed
@@ -23,6 +27,10 @@ KVbP0u,aHsmyd,Depression,PanUKB Loneliness,Weighted mode,50,0.0333641027732348,0
 6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,MR Egger,60,0.101735998865423,0.0814347118963856,0.21657543655299,relaxed_5e6,5e-06,completed
 6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,Weighted median,60,0.0151560396059692,0.0255233830252468,0.552639212151303,relaxed_5e6,5e-06,completed
 6G7o29,6TQQdH,Type 2 Diabetes,PanUKB Loneliness,Weighted mode,60,0.0109729041526696,0.051459033883389,0.831878222793564,relaxed_5e6,5e-06,completed
+4bRS9d,SY44kX,Neutrophils,PanUKB Loneliness,Inverse variance weighted,37,0.040004217714272,0.0107981052063875,0.000211604159141681,relaxed_5e6,5e-06,completed
+4bRS9d,SY44kX,Neutrophils,PanUKB Loneliness,MR Egger,37,0.0211326236267428,0.0197390582225297,0.291677197592701,relaxed_5e6,5e-06,completed
+4bRS9d,SY44kX,Neutrophils,PanUKB Loneliness,Weighted median,37,0.0356754785130601,0.0147154891657588,0.0153358679305812,relaxed_5e6,5e-06,completed
+4bRS9d,SY44kX,Neutrophils,PanUKB Loneliness,Weighted mode,37,0.0368355254996052,0.0248334377327817,0.146696525370237,relaxed_5e6,5e-06,completed
 O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,Inverse variance weighted,90,0.0529518396488835,0.0179664972467326,0.00320609228528363,relaxed_5e6,5e-06,completed
 O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,MR Egger,90,0.0677790636084355,0.0635050008726861,0.288754422320233,relaxed_5e6,5e-06,completed
 O6oEr4,TUFBcQ,Triglycerides,METAL Loneliness,Weighted median,90,0.0263063107900887,0.0116775062319797,0.0242759503152491,relaxed_5e6,5e-06,completed
@@ -35,6 +43,10 @@ LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Inverse variance weighted,88,0.13
 LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,MR Egger,88,0.149759643152352,0.131877151879036,0.25927905266517,relaxed_5e6,5e-06,completed
 LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Weighted median,88,0.106424199755308,0.0256710523909183,3.38793398275922e-05,relaxed_5e6,5e-06,completed
 LwvoGd,0PSfoy,Type 2 Diabetes,METAL Loneliness,Weighted mode,88,0.0845564666711827,0.0671050435877415,0.211016737164468,relaxed_5e6,5e-06,completed
+MBBVQP,grtQUl,Neutrophils,METAL Loneliness,Inverse variance weighted,90,0.0417892731772064,0.0136340329781458,0.00217618644987952,relaxed_5e6,5e-06,completed
+MBBVQP,grtQUl,Neutrophils,METAL Loneliness,MR Egger,90,0.0473758259568392,0.0481771595176187,0.328122826183507,relaxed_5e6,5e-06,completed
+MBBVQP,grtQUl,Neutrophils,METAL Loneliness,Weighted median,90,0.0442732066622515,0.0101845272788807,1.37946363984123e-05,relaxed_5e6,5e-06,completed
+MBBVQP,grtQUl,Neutrophils,METAL Loneliness,Weighted mode,90,0.0471033514217539,0.0266365831413493,0.0804254810036312,relaxed_5e6,5e-06,completed
 Undn6m,5oPNwR,Depression,Triglycerides,Inverse variance weighted,542,0.0617473581863619,0.0134026851594122,4.08346013535293e-06,relaxed_5e6,5e-06,completed
 Undn6m,5oPNwR,Depression,Triglycerides,MR Egger,542,-0.00474727622818862,0.0211187699119156,0.822228124348441,relaxed_5e6,5e-06,completed
 Undn6m,5oPNwR,Depression,Triglycerides,Weighted median,542,0.0169442212875483,0.0141673424175801,0.23169436220562,relaxed_5e6,5e-06,completed
@@ -43,10 +55,22 @@ dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Inverse variance weighted,619,0.3670
 dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,MR Egger,619,-0.0973414159099608,0.0499170661974381,0.0516211420257952,relaxed_5e6,5e-06,completed
 dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Weighted median,619,0.139601609255999,0.0233715341699638,2.32720021084675e-09,relaxed_5e6,5e-06,completed
 dT1eDu,33DE2I,Type 2 Diabetes,Triglycerides,Weighted mode,619,0.0344015465446517,0.0243148916601107,0.157620691025976,relaxed_5e6,5e-06,completed
+QTKLWs,piluL4,Neutrophils,Triglycerides,Inverse variance weighted,705,0.0997197403959275,0.0106347405008723,6.801105665267e-21,relaxed_5e6,5e-06,completed
+QTKLWs,piluL4,Neutrophils,Triglycerides,MR Egger,705,0.0207021029850431,0.0157746952700256,0.189826497915723,relaxed_5e6,5e-06,completed
+QTKLWs,piluL4,Neutrophils,Triglycerides,Weighted median,705,0.0535018377076846,0.00989497512369756,6.40997278904541e-08,relaxed_5e6,5e-06,completed
+QTKLWs,piluL4,Neutrophils,Triglycerides,Weighted mode,705,0.0395800096074124,0.0152993499331694,0.00987986331080483,relaxed_5e6,5e-06,completed
 n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Inverse variance weighted,312,0.191156638929198,0.0299860836946086,1.83147957630205e-10,relaxed_5e6,5e-06,completed
 n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,MR Egger,312,0.22887671225829,0.120444240345916,0.0583251621727247,relaxed_5e6,5e-06,completed
 n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Weighted median,312,0.125542738514981,0.0219752066738222,1.11049711539064e-08,relaxed_5e6,5e-06,completed
 n0mZ5D,yN4tU9,Type 2 Diabetes,Depression,Weighted mode,312,0.0746451679660574,0.0615852207898547,0.226408281418904,relaxed_5e6,5e-06,completed
+70pbj8,kYnrdV,Neutrophils,Depression,Inverse variance weighted,141,0.0642420229269782,0.0177833289443928,0.000303275742938223,relaxed_5e6,5e-06,completed
+70pbj8,kYnrdV,Neutrophils,Depression,MR Egger,141,0.106428272160613,0.0655562460025901,0.106755750014378,relaxed_5e6,5e-06,completed
+70pbj8,kYnrdV,Neutrophils,Depression,Weighted median,141,0.0522403527082853,0.0141168160308327,0.000215110514586786,relaxed_5e6,5e-06,completed
+70pbj8,kYnrdV,Neutrophils,Depression,Weighted mode,141,0.0451097521185827,0.0394908256427136,0.25528566764896,relaxed_5e6,5e-06,completed
+rn9VIB,2LmyI9,Neutrophils,Type 2 Diabetes,Inverse variance weighted,266,0.0508433125513299,0.0104344805096481,1.10125029610289e-06,relaxed_5e6,5e-06,completed
+rn9VIB,2LmyI9,Neutrophils,Type 2 Diabetes,MR Egger,266,0.00597930143997854,0.0201309791933365,0.766684877108938,relaxed_5e6,5e-06,completed
+rn9VIB,2LmyI9,Neutrophils,Type 2 Diabetes,Weighted median,266,0.025786622616238,0.00749895068283676,0.000584520091600366,relaxed_5e6,5e-06,completed
+rn9VIB,2LmyI9,Neutrophils,Type 2 Diabetes,Weighted mode,266,0.0192509718762021,0.0109519557998473,0.0799419368303479,relaxed_5e6,5e-06,completed
 9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,Inverse variance weighted,582,0.176072740270601,0.052994745121273,0.00089228553325854,relaxed_5e6,5e-06,completed
 9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,MR Egger,582,0.0611425144049255,0.0850196961889584,0.472333799615424,relaxed_5e6,5e-06,completed
 9O4Wwg,oM6Auo,AoU Loneliness,Triglycerides,Weighted median,582,0.0912314890026853,0.0756173524447414,0.227629074014847,relaxed_5e6,5e-06,completed
@@ -59,6 +83,10 @@ sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Inverse variance weighted,556,0.132
 sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,MR Egger,556,0.00548163699402316,0.06003914778814,0.92728638903558,relaxed_5e6,5e-06,completed
 sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Weighted median,556,0.029314516147988,0.0417586781775139,0.482680297442236,relaxed_5e6,5e-06,completed
 sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Weighted mode,556,-0.0102145674942133,0.0658523908989932,0.876788561343529,relaxed_5e6,5e-06,completed
+VCWje0,iZE8zc,AoU Loneliness,Neutrophils,Inverse variance weighted,461,0.122458874095074,0.0618479572054862,0.0477036761573157,relaxed_5e6,5e-06,completed
+VCWje0,iZE8zc,AoU Loneliness,Neutrophils,MR Egger,461,-0.102563937452314,0.128391847604105,0.424799079420048,relaxed_5e6,5e-06,completed
+VCWje0,iZE8zc,AoU Loneliness,Neutrophils,Weighted median,461,0.125390017916193,0.0942508772985616,0.183391228757748,relaxed_5e6,5e-06,completed
+VCWje0,iZE8zc,AoU Loneliness,Neutrophils,Weighted mode,461,0.185794112897616,0.155464384366881,0.232667187081585,relaxed_5e6,5e-06,completed
 11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,Inverse variance weighted,705,0.0905794987126623,0.0176887237406742,3.04325919533411e-07,relaxed_5e6,5e-06,completed
 11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,MR Egger,705,0.0134281963865688,0.0267763607447218,0.616180185496439,relaxed_5e6,5e-06,completed
 11LUKt,Pzkl5K,PanUKB Loneliness,Triglycerides,Weighted median,705,0.0592735793685893,0.0252722877685737,0.0190067658993942,relaxed_5e6,5e-06,completed
@@ -71,6 +99,10 @@ sS36e1,3G5ULW,AoU Loneliness,Type 2 Diabetes,Weighted mode,556,-0.01021456749421
 0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,MR Egger,572,-0.0183121530138214,0.0212819710747262,0.389900709052138,relaxed_5e6,5e-06,completed
 0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,Weighted median,572,0.00770815397970154,0.0153032138337597,0.614475644987485,relaxed_5e6,5e-06,completed
 0qIW5R,u7UL3x,PanUKB Loneliness,Type 2 Diabetes,Weighted mode,572,-0.00391724611819599,0.0212357185159835,0.853714201973965,relaxed_5e6,5e-06,completed
+zKPKXU,xQ6EuT,PanUKB Loneliness,Neutrophils,Inverse variance weighted,490,0.0634689325090626,0.0207311716769794,0.00220215009455414,relaxed_5e6,5e-06,completed
+zKPKXU,xQ6EuT,PanUKB Loneliness,Neutrophils,MR Egger,490,-0.0141346867796609,0.0400441100056795,0.724257405550828,relaxed_5e6,5e-06,completed
+zKPKXU,xQ6EuT,PanUKB Loneliness,Neutrophils,Weighted median,490,0.0167129760192037,0.0323074880933066,0.604940004457971,relaxed_5e6,5e-06,completed
+zKPKXU,xQ6EuT,PanUKB Loneliness,Neutrophils,Weighted mode,490,0.0102136405128022,0.0477263379449288,0.830632924200739,relaxed_5e6,5e-06,completed
 PbOkit,c1AbLY,METAL Loneliness,Triglycerides,Inverse variance weighted,582,0.102510541808338,0.0196005320085037,1.69521295297411e-07,relaxed_5e6,5e-06,completed
 PbOkit,c1AbLY,METAL Loneliness,Triglycerides,MR Egger,582,0.0119790702704042,0.0312684841312657,0.701783284497683,relaxed_5e6,5e-06,completed
 PbOkit,c1AbLY,METAL Loneliness,Triglycerides,Weighted median,582,0.0646977955035756,0.0261148378782243,0.0132330763744515,relaxed_5e6,5e-06,completed
@@ -83,6 +115,10 @@ V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Inverse variance weighted,551,0.0
 V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,MR Egger,551,-0.0112726640660001,0.0225683482615819,0.617634346309203,relaxed_5e6,5e-06,completed
 V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Weighted median,551,0.0106735875208826,0.0143890723478597,0.458218052822732,relaxed_5e6,5e-06,completed
 V49W5x,08RD0e,METAL Loneliness,Type 2 Diabetes,Weighted mode,551,-0.00782443306850222,0.0207190514506709,0.705840488135449,relaxed_5e6,5e-06,completed
+VbNkWQ,Hp5PCi,METAL Loneliness,Neutrophils,Inverse variance weighted,461,0.0767342806303168,0.0217083603674354,0.000408114609315222,relaxed_5e6,5e-06,completed
+VbNkWQ,Hp5PCi,METAL Loneliness,Neutrophils,MR Egger,461,-0.0139384695373085,0.045022943239879,0.757016354709212,relaxed_5e6,5e-06,completed
+VbNkWQ,Hp5PCi,METAL Loneliness,Neutrophils,Weighted median,461,0.0483654443992948,0.0308113172291716,0.116477973465524,relaxed_5e6,5e-06,completed
+VbNkWQ,Hp5PCi,METAL Loneliness,Neutrophils,Weighted mode,461,0.0212348876495363,0.0523892587735142,0.685424110903716,relaxed_5e6,5e-06,completed
 BrHWqK,P8Sjhk,Triglycerides,Depression,Inverse variance weighted,141,0.119944394829758,0.0289954507358144,3.52393767972265e-05,relaxed_5e6,5e-06,completed
 BrHWqK,P8Sjhk,Triglycerides,Depression,MR Egger,141,0.0541553493069093,0.107962751041511,0.616734439798083,relaxed_5e6,5e-06,completed
 BrHWqK,P8Sjhk,Triglycerides,Depression,Weighted median,141,0.0682619519635462,0.0148674537856706,4.40350052049508e-06,relaxed_5e6,5e-06,completed
@@ -91,10 +127,22 @@ i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Inverse variance weighted,263,0.1193
 i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,MR Egger,263,0.0496470019618214,0.0264417785979119,0.0615514674397431,relaxed_5e6,5e-06,completed
 i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Weighted median,263,0.0900364380832088,0.00825186684796868,1.02083273503956e-27,relaxed_5e6,5e-06,completed
 i9nHDb,tpPlGu,Triglycerides,Type 2 Diabetes,Weighted mode,263,0.0670538112134156,0.020422200189958,0.00116527645260939,relaxed_5e6,5e-06,completed
+DzgWeG,TahJPm,Triglycerides,Neutrophils,Inverse variance weighted,487,0.0770546602095582,0.0192661795240758,6.34823614844204e-05,relaxed_5e6,5e-06,completed
+DzgWeG,TahJPm,Triglycerides,Neutrophils,MR Egger,487,-0.0107555825338047,0.0376277714132347,0.775121484119905,relaxed_5e6,5e-06,completed
+DzgWeG,TahJPm,Triglycerides,Neutrophils,Weighted median,487,0.0447323072731945,0.0111590609516132,6.10775595906867e-05,relaxed_5e6,5e-06,completed
+DzgWeG,TahJPm,Triglycerides,Neutrophils,Weighted mode,487,0.0547173717011971,0.014504713391182,0.000181634870270308,relaxed_5e6,5e-06,completed
 nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Inverse variance weighted,540,0.0387523552003819,0.0077744510131382,6.20972862539961e-07,relaxed_5e6,5e-06,completed
 nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,MR Egger,540,-0.0119409121861896,0.0152654867433588,0.434431610136961,relaxed_5e6,5e-06,completed
 nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Weighted median,540,0.0169706526677269,0.00889476288900008,0.0563992802433224,relaxed_5e6,5e-06,completed
 nGF4V8,nSbWgJ,Depression,Type 2 Diabetes,Weighted mode,540,0.0136122013168403,0.0121496278267484,0.263050775808412,relaxed_5e6,5e-06,completed
+XpLOIV,nOr1aC,Depression,Neutrophils,Inverse variance weighted,419,0.0352436245117835,0.0165516153715478,0.0332280995644619,relaxed_5e6,5e-06,completed
+XpLOIV,nOr1aC,Depression,Neutrophils,MR Egger,419,-0.0267411693251063,0.03448975830187,0.438580287095942,relaxed_5e6,5e-06,completed
+XpLOIV,nOr1aC,Depression,Neutrophils,Weighted median,419,-0.00119031458938349,0.0189829694205378,0.950001940511416,relaxed_5e6,5e-06,completed
+XpLOIV,nOr1aC,Depression,Neutrophils,Weighted mode,419,-0.00127686969743079,0.0238855130182349,0.957392601556795,relaxed_5e6,5e-06,completed
+dpR5mn,glC1Mb,Type 2 Diabetes,Neutrophils,Inverse variance weighted,441,0.109528939714726,0.0375161565321637,0.00350577781962898,relaxed_5e6,5e-06,completed
+dpR5mn,glC1Mb,Type 2 Diabetes,Neutrophils,MR Egger,441,-0.129570860786831,0.0742157986446064,0.081533729169166,relaxed_5e6,5e-06,completed
+dpR5mn,glC1Mb,Type 2 Diabetes,Neutrophils,Weighted median,441,0.0469652678289979,0.0251315526621493,0.0616538447231534,relaxed_5e6,5e-06,completed
+dpR5mn,glC1Mb,Type 2 Diabetes,Neutrophils,Weighted mode,441,-0.0316234383549934,0.0305261032724084,0.300795665652139,relaxed_5e6,5e-06,completed
 dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,Inverse variance weighted,8,0.00274309645916225,0.0175850262674754,0.876040535491351,stringent_5e8,5e-08,completed
 dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,MR Egger,8,0.0886174188447445,0.104251475818902,0.427916171173367,stringent_5e8,5e-08,completed
 dBA2oM,HvCYVh,Triglycerides,AoU Loneliness,Weighted median,8,0.0207532759295758,0.0106896197167949,0.0522046966232963,stringent_5e8,5e-08,completed
@@ -107,6 +155,10 @@ mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Inverse variance weighted,8,-0.0097
 mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,MR Egger,8,0.377369438026822,0.193772897639179,0.099405229516334,stringent_5e8,5e-08,completed
 mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Weighted median,8,-0.0342399972924297,0.021379477702268,0.109258314261028,stringent_5e8,5e-08,completed
 mkZwmC,K8J5KE,Type 2 Diabetes,AoU Loneliness,Weighted mode,8,-0.0546857831885757,0.0268322253867835,0.0809438523457894,stringent_5e8,5e-08,completed
+2KrQlZ,TVAAae,Neutrophils,AoU Loneliness,Inverse variance weighted,8,0.00321589963583079,0.014364504846131,0.822852071122598,stringent_5e8,5e-08,completed
+2KrQlZ,TVAAae,Neutrophils,AoU Loneliness,MR Egger,8,0.0646831301145267,0.0858929441553556,0.479904355359628,stringent_5e8,5e-08,completed
+2KrQlZ,TVAAae,Neutrophils,AoU Loneliness,Weighted median,8,-0.00927681963229931,0.0103280106868667,0.36906858904955,stringent_5e8,5e-08,completed
+2KrQlZ,TVAAae,Neutrophils,AoU Loneliness,Weighted mode,8,-0.0183987966253265,0.0137337436644794,0.222207174115736,stringent_5e8,5e-08,completed
 Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,Inverse variance weighted,5,0.063051668760243,0.0415760857481007,0.129383643683443,stringent_5e8,5e-08,completed
 Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,MR Egger,5,-0.043551911140503,0.0900475284413323,0.661737214611005,stringent_5e8,5e-08,completed
 Oh73R1,QKdXqr,Triglycerides,PanUKB Loneliness,Weighted median,5,0.00695240091592166,0.0313606993130236,0.824554036472022,stringent_5e8,5e-08,completed
@@ -119,6 +171,10 @@ S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Inverse variance weighted,10,0.0
 S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,MR Egger,10,0.382211489844117,0.227835787159748,0.131951033629241,stringent_5e8,5e-08,completed
 S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Weighted median,10,0.142887250007948,0.0535736497787363,0.00765047869513886,stringent_5e8,5e-08,completed
 S4muMp,iyYefM,Type 2 Diabetes,PanUKB Loneliness,Weighted mode,10,0.184015330065773,0.0704827983848135,0.0282344531697805,stringent_5e8,5e-08,completed
+1aHLUF,kQzoGC,Neutrophils,PanUKB Loneliness,Inverse variance weighted,5,0.0620172058736442,0.0354763066447804,0.0804414707688317,stringent_5e8,5e-08,completed
+1aHLUF,kQzoGC,Neutrophils,PanUKB Loneliness,MR Egger,5,0.064526981342422,0.0967657414320014,0.552579308787703,stringent_5e8,5e-08,completed
+1aHLUF,kQzoGC,Neutrophils,PanUKB Loneliness,Weighted median,5,0.0764939298375499,0.031112656332877,0.0139475518617128,stringent_5e8,5e-08,completed
+1aHLUF,kQzoGC,Neutrophils,PanUKB Loneliness,Weighted mode,5,0.104857060988989,0.0602372919536427,0.156703674126623,stringent_5e8,5e-08,completed
 z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,Inverse variance weighted,19,0.0949827297175667,0.0483392511697125,0.0494235734108959,stringent_5e8,5e-08,completed
 z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,MR Egger,19,0.287827389533795,0.231400984730128,0.230434958486582,stringent_5e8,5e-08,completed
 z1KSl3,AT5GJ4,Triglycerides,METAL Loneliness,Weighted median,19,0.0878930680775576,0.020476102754378,1.76695991501251e-05,stringent_5e8,5e-08,completed
@@ -131,6 +187,10 @@ p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Inverse variance weighted,18,0.22
 p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,MR Egger,18,0.497971906230109,0.419171425830458,0.252173289498049,stringent_5e8,5e-08,completed
 p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Weighted median,18,0.126332958730237,0.0553301813168194,0.0224153035510914,stringent_5e8,5e-08,completed
 p5ksPB,oQNOCL,Type 2 Diabetes,METAL Loneliness,Weighted mode,18,0.124410379860015,0.0930882179198476,0.199006614984763,stringent_5e8,5e-08,completed
+WoNbw4,c7QvpO,Neutrophils,METAL Loneliness,Inverse variance weighted,19,0.078836970695746,0.023051495335421,0.000626125816012543,stringent_5e8,5e-08,completed
+WoNbw4,c7QvpO,Neutrophils,METAL Loneliness,MR Egger,19,0.108762117001002,0.112671997797785,0.347927524782472,stringent_5e8,5e-08,completed
+WoNbw4,c7QvpO,Neutrophils,METAL Loneliness,Weighted median,19,0.0632737376776589,0.02041732024692,0.0019416018305455,stringent_5e8,5e-08,completed
+WoNbw4,c7QvpO,Neutrophils,METAL Loneliness,Weighted mode,19,0.0597854711372362,0.0416291694689792,0.168113935852283,stringent_5e8,5e-08,completed
 Gfp2nZ,66QIkD,Depression,Triglycerides,Inverse variance weighted,388,0.053518817389701,0.0139860665041025,0.00012993536721418,stringent_5e8,5e-08,completed
 Gfp2nZ,66QIkD,Depression,Triglycerides,MR Egger,388,-0.00476547104063314,0.0226385162258228,0.833386341096019,stringent_5e8,5e-08,completed
 Gfp2nZ,66QIkD,Depression,Triglycerides,Weighted median,388,0.016697484371724,0.0144066373034264,0.246450760162525,stringent_5e8,5e-08,completed
@@ -139,10 +199,22 @@ Gfp2nZ,66QIkD,Depression,Triglycerides,Weighted mode,388,0.0214496013617753,0.01
 7oC412,g49EdD,Type 2 Diabetes,Triglycerides,MR Egger,437,-0.155701930217818,0.0601645453776941,0.00997840726943449,stringent_5e8,5e-08,completed
 7oC412,g49EdD,Type 2 Diabetes,Triglycerides,Weighted median,437,0.107180915837374,0.0236595237699426,5.894507569883e-06,stringent_5e8,5e-08,completed
 7oC412,g49EdD,Type 2 Diabetes,Triglycerides,Weighted mode,437,0.0321289187597782,0.0256934677348073,0.211798471853129,stringent_5e8,5e-08,completed
+rUwaGo,PX3Mrn,Neutrophils,Triglycerides,Inverse variance weighted,485,0.0930549965614495,0.0121476957241918,1.85498898033719e-14,stringent_5e8,5e-08,completed
+rUwaGo,PX3Mrn,Neutrophils,Triglycerides,MR Egger,485,0.0103002025649868,0.0183398078473971,0.574628031930235,stringent_5e8,5e-08,completed
+rUwaGo,PX3Mrn,Neutrophils,Triglycerides,Weighted median,485,0.0490827972232388,0.00977034950458588,5.06991089737036e-07,stringent_5e8,5e-08,completed
+rUwaGo,PX3Mrn,Neutrophils,Triglycerides,Weighted mode,485,0.0377196508364195,0.0160655844689077,0.0192836246341931,stringent_5e8,5e-08,completed
 911VYx,ESvtCF,Type 2 Diabetes,Depression,Inverse variance weighted,131,0.208620402881049,0.0433257323521607,1.47080811953073e-06,stringent_5e8,5e-08,completed
 911VYx,ESvtCF,Type 2 Diabetes,Depression,MR Egger,131,0.193252387552371,0.208837409699288,0.356500081627324,stringent_5e8,5e-08,completed
 911VYx,ESvtCF,Type 2 Diabetes,Depression,Weighted median,131,0.125958911176982,0.0296951263990749,2.21796682191877e-05,stringent_5e8,5e-08,completed
 911VYx,ESvtCF,Type 2 Diabetes,Depression,Weighted mode,131,0.0860220962217762,0.0636723029496879,0.179038023702269,stringent_5e8,5e-08,completed
+USJqav,kFfEM9,Neutrophils,Depression,Inverse variance weighted,60,0.0404683773053988,0.0242100045242974,0.0946119155951925,stringent_5e8,5e-08,completed
+USJqav,kFfEM9,Neutrophils,Depression,MR Egger,60,0.224771812393197,0.110404296086269,0.0463367995410699,stringent_5e8,5e-08,completed
+USJqav,kFfEM9,Neutrophils,Depression,Weighted median,60,0.0518596312887813,0.0182484681363529,0.0044850876901678,stringent_5e8,5e-08,completed
+USJqav,kFfEM9,Neutrophils,Depression,Weighted mode,60,0.0641410206073836,0.0446024640125993,0.155700343879358,stringent_5e8,5e-08,completed
+T3wrlp,6lrE9d,Neutrophils,Type 2 Diabetes,Inverse variance weighted,188,0.0464487480599305,0.0122451408756523,0.00014869480825438,stringent_5e8,5e-08,completed
+T3wrlp,6lrE9d,Neutrophils,Type 2 Diabetes,MR Egger,188,-0.00252152937384791,0.0246077067645803,0.91849473211405,stringent_5e8,5e-08,completed
+T3wrlp,6lrE9d,Neutrophils,Type 2 Diabetes,Weighted median,188,0.0203844363504299,0.00791612247980981,0.0100224675955195,stringent_5e8,5e-08,completed
+T3wrlp,6lrE9d,Neutrophils,Type 2 Diabetes,Weighted mode,188,0.021693580411999,0.0107701733169448,0.0454185506781693,stringent_5e8,5e-08,completed
 ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,Inverse variance weighted,410,0.172135693590002,0.0567104308780917,0.00240261093028755,stringent_5e8,5e-08,completed
 ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,MR Egger,410,0.0538039530361078,0.0930455263272549,0.563411636897448,stringent_5e8,5e-08,completed
 ocpLrc,y2SuUa,AoU Loneliness,Triglycerides,Weighted median,410,0.0891081864685387,0.0764340549288539,0.243688093979565,stringent_5e8,5e-08,completed
@@ -155,6 +227,10 @@ wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Inverse variance weighted,386,0.120
 wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,MR Egger,386,-0.0105711437467791,0.0685730577664989,0.877565473515694,stringent_5e8,5e-08,completed
 wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Weighted median,386,0.0239334786459016,0.0427582545772277,0.575657221540573,stringent_5e8,5e-08,completed
 wi7Kai,0Gk724,AoU Loneliness,Type 2 Diabetes,Weighted mode,386,-0.0155692747675729,0.0609822141803204,0.798621206151954,stringent_5e8,5e-08,completed
+IT0Cas,bI27ba,AoU Loneliness,Neutrophils,Inverse variance weighted,328,0.0950052158176215,0.067596203260893,0.159878135014537,stringent_5e8,5e-08,completed
+IT0Cas,bI27ba,AoU Loneliness,Neutrophils,MR Egger,328,-0.119999937239062,0.149328436006704,0.422215093372665,stringent_5e8,5e-08,completed
+IT0Cas,bI27ba,AoU Loneliness,Neutrophils,Weighted median,328,0.119400389696179,0.101416010056216,0.23906272137383,stringent_5e8,5e-08,completed
+IT0Cas,bI27ba,AoU Loneliness,Neutrophils,Weighted mode,328,0.186902327497756,0.189632528583587,0.3250568151491,stringent_5e8,5e-08,completed
 2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,Inverse variance weighted,485,0.0781122479614063,0.0191177626828639,4.39163648672143e-05,stringent_5e8,5e-08,completed
 2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,MR Egger,485,0.0198414644984434,0.0296935982704766,0.504320774721994,stringent_5e8,5e-08,completed
 2U87nE,gdn4wn,PanUKB Loneliness,Triglycerides,Weighted median,485,0.0590033235396537,0.0244821745768745,0.0159502295911009,stringent_5e8,5e-08,completed
@@ -167,6 +243,10 @@ rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Inverse variance weighted,394,0.
 rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,MR Egger,394,-0.0180127666223942,0.0235487655897438,0.444783347406671,stringent_5e8,5e-08,completed
 rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Weighted median,394,0.00720439621934917,0.0157341845780739,0.647037387663265,stringent_5e8,5e-08,completed
 rWSZxd,bL5uWb,PanUKB Loneliness,Type 2 Diabetes,Weighted mode,394,-0.00313345145476585,0.0225764978426675,0.889685111394243,stringent_5e8,5e-08,completed
+dfkv33,n0QBRJ,PanUKB Loneliness,Neutrophils,Inverse variance weighted,346,0.0512020186886063,0.0219717243316582,0.0197871532374454,stringent_5e8,5e-08,completed
+dfkv33,n0QBRJ,PanUKB Loneliness,Neutrophils,MR Egger,346,-0.0125458496880299,0.0445912933928525,0.77860958902454,stringent_5e8,5e-08,completed
+dfkv33,n0QBRJ,PanUKB Loneliness,Neutrophils,Weighted median,346,0.00262427936636055,0.0331839294807807,0.936966732920418,stringent_5e8,5e-08,completed
+dfkv33,n0QBRJ,PanUKB Loneliness,Neutrophils,Weighted mode,346,0.00243248402144447,0.0477252124677422,0.959380092024979,stringent_5e8,5e-08,completed
 yWhtLU,AhsElG,METAL Loneliness,Triglycerides,Inverse variance weighted,410,0.0912970504337341,0.0208837353587047,1.23292999855668e-05,stringent_5e8,5e-08,completed
 yWhtLU,AhsElG,METAL Loneliness,Triglycerides,MR Egger,410,0.0213605136425152,0.0342161887974453,0.532792026617356,stringent_5e8,5e-08,completed
 yWhtLU,AhsElG,METAL Loneliness,Triglycerides,Weighted median,410,0.057838585138232,0.0253878590822424,0.022714747381717,stringent_5e8,5e-08,completed
@@ -179,6 +259,10 @@ FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Inverse variance weighted,382,0.0
 FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,MR Egger,382,-0.0116827589045688,0.0251485930056724,0.642520361838943,stringent_5e8,5e-08,completed
 FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Weighted median,382,0.00801533284862413,0.0151743261441103,0.597348922883003,stringent_5e8,5e-08,completed
 FqsY8R,LH3AHR,METAL Loneliness,Type 2 Diabetes,Weighted mode,382,-0.0113920302038435,0.020664133251168,0.581754723705668,stringent_5e8,5e-08,completed
+Vd0JKv,B9XcsG,METAL Loneliness,Neutrophils,Inverse variance weighted,328,0.0606123172350138,0.0232592277361919,0.00916206087669744,stringent_5e8,5e-08,completed
+Vd0JKv,B9XcsG,METAL Loneliness,Neutrophils,MR Egger,328,-0.0180752653356687,0.0513755757380802,0.725196033977088,stringent_5e8,5e-08,completed
+Vd0JKv,B9XcsG,METAL Loneliness,Neutrophils,Weighted median,328,0.0214458202718244,0.0347183451140472,0.536767443552264,stringent_5e8,5e-08,completed
+Vd0JKv,B9XcsG,METAL Loneliness,Neutrophils,Weighted mode,328,0.00375489066569212,0.0503569520186048,0.94060602836376,stringent_5e8,5e-08,completed
 ewHrMh,vBqzmr,Triglycerides,Depression,Inverse variance weighted,60,0.155688788083602,0.0551201102512228,0.00473489885362115,stringent_5e8,5e-08,completed
 ewHrMh,vBqzmr,Triglycerides,Depression,MR Egger,60,0.0790782645850039,0.256372267162805,0.758844382796339,stringent_5e8,5e-08,completed
 ewHrMh,vBqzmr,Triglycerides,Depression,Weighted median,60,0.0679147659298776,0.0204985174896722,0.000922498366382394,stringent_5e8,5e-08,completed
@@ -187,7 +271,19 @@ IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Inverse variance weighted,186,0.1144
 IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,MR Egger,186,0.0447444474429477,0.0331968550303513,0.179363100244578,stringent_5e8,5e-08,completed
 IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Weighted median,186,0.0884462833698781,0.00821447081448309,4.92097077170373e-27,stringent_5e8,5e-08,completed
 IorX8T,lMDYO4,Triglycerides,Type 2 Diabetes,Weighted mode,186,0.052284723317757,0.0198498701662003,0.00915293204899709,stringent_5e8,5e-08,completed
+N2DcEL,H7An4L,Triglycerides,Neutrophils,Inverse variance weighted,343,0.0618034277218727,0.0214818775151212,0.00401471679857546,stringent_5e8,5e-08,completed
+N2DcEL,H7An4L,Triglycerides,Neutrophils,MR Egger,343,-0.00380598980650783,0.0442866345556035,0.931564615069209,stringent_5e8,5e-08,completed
+N2DcEL,H7An4L,Triglycerides,Neutrophils,Weighted median,343,0.0416236740767246,0.0121744177576447,0.000628642542818148,stringent_5e8,5e-08,completed
+N2DcEL,H7An4L,Triglycerides,Neutrophils,Weighted mode,343,0.0460730332246442,0.0149708195033002,0.00225585567621247,stringent_5e8,5e-08,completed
 E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Inverse variance weighted,372,0.0327368203332991,0.00843967126641563,0.000104920705343721,stringent_5e8,5e-08,completed
 E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,MR Egger,372,-0.0035686044443556,0.0172674003564422,0.836383493770318,stringent_5e8,5e-08,completed
 E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Weighted median,372,0.0103720742381004,0.00862129535917835,0.22894688028325,stringent_5e8,5e-08,completed
 E5Y5Ov,VSH65U,Depression,Type 2 Diabetes,Weighted mode,372,0.0105103119895064,0.0131571902065911,0.424902115626714,stringent_5e8,5e-08,completed
+aTSGuS,zDDnK4,Depression,Neutrophils,Inverse variance weighted,295,0.0299815462601393,0.0180322293606914,0.0963796271359429,stringent_5e8,5e-08,completed
+aTSGuS,zDDnK4,Depression,Neutrophils,MR Egger,295,-0.0244404396687558,0.0399896454737445,0.541561424738115,stringent_5e8,5e-08,completed
+aTSGuS,zDDnK4,Depression,Neutrophils,Weighted median,295,-0.00166545250460012,0.0202947522878124,0.934596449139761,stringent_5e8,5e-08,completed
+aTSGuS,zDDnK4,Depression,Neutrophils,Weighted mode,295,-0.00970143925344513,0.0256491115442069,0.705527606328423,stringent_5e8,5e-08,completed
+w70dSb,zxkhqa,Type 2 Diabetes,Neutrophils,Inverse variance weighted,309,0.0840141875962579,0.0438358772124225,0.0552935673249571,stringent_5e8,5e-08,completed
+w70dSb,zxkhqa,Type 2 Diabetes,Neutrophils,MR Egger,309,-0.144366141619828,0.0919689070111003,0.117508543932257,stringent_5e8,5e-08,completed
+w70dSb,zxkhqa,Type 2 Diabetes,Neutrophils,Weighted median,309,0.0280985374106226,0.0253566138403217,0.267803753536482,stringent_5e8,5e-08,completed
+w70dSb,zxkhqa,Type 2 Diabetes,Neutrophils,Weighted mode,309,-0.0347103715837416,0.0308225101414834,0.260984180363191,stringent_5e8,5e-08,completed

@@ -879,6 +879,27 @@ plot_data <- subset(
   !as.character(rhs) %in% c("BMI_F", "INCOME_F")
 )
 
+# Assign each plotted trait to a family.
+psych_traits <- c("DEP", "PTSD", "ANX", "ADHD", "BIP", "ANOREXIA", "OCD", "SCZ")
+immune_conditions <- c("ASTHMA", "ALLERGIC RHINITIS", "CROHN", "UC", "RA", "T2D")
+immune_biomarkers <- c("TG", "NEUT", "CRP", "IL6", "ALBUMIN", "EOS", "MONO", "PLT", "BASO")
+
+rhs_name <- toupper(sub("_F$", "", as.character(plot_data$rhs)))
+
+plot_data$family <- ifelse(
+  rhs_name %in% psych_traits, "Psych condition",
+  ifelse(
+    rhs_name %in% immune_conditions, "Immune condition",
+    ifelse(rhs_name %in% immune_biomarkers, "Immune biomarker", NA_character_)
+  )
+)
+
+# Check for traits that haven't been assigned to one of the three families.
+unassigned <- unique(as.character(plot_data$rhs[is.na(plot_data$family)]))
+if (length(unassigned)) {
+  stop("Add these rhs traits to a family vector: ", paste(unassigned, collapse = ", "))
+}
+
 # pvalue asterisks
 # Convert GenomicSEM p-values to numeric; it may report tiny values as "< 5e-300".
 plot_data$p_value_num <- suppressWarnings(
@@ -897,7 +918,10 @@ label_map <- setNames(
   as.character(plot_data$rhs)
 )
 
-p_unstand_joint <- ggplot(plot_data, aes(x = Unstand_Est, y = rhs)) +
+p_unstand_joint <- ggplot(
+  plot_data,
+  aes(x = Unstand_Est, y = rhs, color = family)
+) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
   geom_errorbar(
     aes(xmin = lower, xmax = upper),
@@ -905,14 +929,23 @@ p_unstand_joint <- ggplot(plot_data, aes(x = Unstand_Est, y = rhs)) +
     orientation = "y"
   ) +
   geom_point(size = 2.8) +
+  scale_color_manual(
+    values = c(
+      "Psych condition" = "#7570B3",
+      "Immune condition" = "#D95F02",
+      "Immune biomarker" = "#1B9E77"
+    ),
+    name = "Trait family"
+  ) +
   labs(
     x = "Genetic association with loneliness",
     y = NULL,
     title = "Genomic SEM: Loneliness (PanUKB) and Traits",
     subtitle = "Adjusting for Income, BMI, Immune Biomarkers, and Comorbidity"
-  ) + 
-  scale_y_discrete(labels = label_map) + 
-  theme_classic() + theme(
+  ) +
+  scale_y_discrete(labels = label_map) +
+  theme_classic() +
+  theme(
     panel.grid.major.x = element_line(color = "grey85", linewidth = 0.5),
     panel.grid.minor.x = element_blank(),
     panel.grid.major.y = element_blank(),
@@ -926,7 +959,7 @@ p_unstand_joint
 - everything still associated with loneliness except for IL-6
 
 ```{r saving joint fig, eval=FALSE, include=FALSE}
-setwd("/gpfs/gibbs/project/polimanti/ejm96/immune/")
+setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
 ggsave(
   "results/genomic_sem/p_unstand_joint.png",
   plot = p_unstand_joint,
@@ -950,7 +983,7 @@ ggsave(
 
 
 ```{r saving joint data, eval=FALSE, include=FALSE}
-setwd("/gpfs/gibbs/project/polimanti/ejm96/immune/")
+setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
 
 write.csv(
   fit_full_adjusted$results,
@@ -1004,6 +1037,8 @@ write.csv(med_tab, "results/genomic_sem/mediation_paths.csv", row.names = FALSE)
 ```
 
 ```{r plotting indirect effects, echo=FALSE}
+library(ggplot2)
+
 med_plot_df <- med_tab
 med_plot_df$mediator <- factor(med_plot_df$mediator, levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT"))
 med_plot_df$outcome  <- factor(med_plot_df$outcome,
@@ -1070,6 +1105,7 @@ ggsave(
 
 - triglycerides have a significant indirect effect on the association between loneliness and T2D, but the magnitude is very small
 - all other immune biomarkers do not significantly genetically mediate this association. 
+- actually when we correct for FDR within families, we now see a mediating role of neutrophils on the association between loneliness and depression (but weak)
 
 
 ```{r attenuation plot, include=FALSE}
@@ -1448,6 +1484,8 @@ plot_data <- subset(
   !as.character(rhs) %in% c("BMI_F", "INCOME_F")
 )
 
+
+
 # pvalue asterisks
 # Convert GenomicSEM p-values to numeric; it may report tiny values as "< 5e-300".
 plot_data$p_value_num <- suppressWarnings(
@@ -1565,6 +1603,27 @@ plot_data <- subset(
   !as.character(rhs) %in% c("BMI_F", "INCOME_F")
 )
 
+# Assign each plotted trait to a family.
+psych_traits <- c("DEP", "PTSD", "ANX", "ADHD", "BIP", "ANOREXIA", "OCD", "SCZ")
+immune_conditions <- c("ASTHMA", "ALLERGIC RHINITIS", "CROHN", "UC", "RA", "T2D")
+immune_biomarkers <- c("TG", "NEUT", "CRP", "IL6", "ALBUMIN", "EOS", "MONO", "PLT", "BASO")
+
+rhs_name <- toupper(sub("_F$", "", as.character(plot_data$rhs)))
+
+plot_data$family <- ifelse(
+  rhs_name %in% psych_traits, "Psych condition",
+  ifelse(
+    rhs_name %in% immune_conditions, "Immune condition",
+    ifelse(rhs_name %in% immune_biomarkers, "Immune biomarker", NA_character_)
+  )
+)
+
+# Check for traits that haven't been assigned to one of the three families.
+unassigned <- unique(as.character(plot_data$rhs[is.na(plot_data$family)]))
+if (length(unassigned)) {
+  stop("Add these rhs traits to a family vector: ", paste(unassigned, collapse = ", "))
+}
+
 # pvalue asterisks
 # Convert GenomicSEM p-values to numeric; it may report tiny values as "< 5e-300".
 plot_data$p_value_num <- suppressWarnings(
@@ -1583,7 +1642,10 @@ label_map <- setNames(
   as.character(plot_data$rhs)
 )
 
-p_unstand_full_sensitivity <- ggplot(plot_data, aes(x = Unstand_Est, y = rhs)) +
+p_unstand_full_sensitivity <- ggplot(
+  plot_data,
+  aes(x = Unstand_Est, y = rhs, color = family)
+) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
   geom_errorbar(
     aes(xmin = lower, xmax = upper),
@@ -1591,14 +1653,23 @@ p_unstand_full_sensitivity <- ggplot(plot_data, aes(x = Unstand_Est, y = rhs)) +
     orientation = "y"
   ) +
   geom_point(size = 2.8) +
+  scale_color_manual(
+    values = c(
+      "Psych condition" = "#7570B3",
+      "Immune condition" = "#D95F02",
+      "Immune biomarker" = "#1B9E77"
+    ),
+    name = "Trait family"
+  ) +
   labs(
     x = "Genetic association with loneliness",
     y = NULL,
-    title = "Genomic SEM: Loneliness (AoU) and all traits",
-    subtitle = "Adjusting for Income, BMI, Comorbid Conditions and Biomarkers"
-  ) + 
-  scale_y_discrete(labels = label_map) + 
-  theme_classic() + theme(
+    title = "Genomic SEM: Loneliness (AoU) and Traits",
+    subtitle = "Adjusting for Income, BMI, Immune Biomarkers, and Comorbidity"
+  ) +
+  scale_y_discrete(labels = label_map) +
+  theme_classic() +
+  theme(
     panel.grid.major.x = element_line(color = "grey85", linewidth = 0.5),
     panel.grid.minor.x = element_blank(),
     panel.grid.major.y = element_blank(),
