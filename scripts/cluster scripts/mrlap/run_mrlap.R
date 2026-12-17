@@ -51,7 +51,8 @@ trait_paths <- c(
   "METAL Loneliness" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/loneliness_metal/Loneliness_PanUKB_AoU_METAL_combined.tsv.gz",
   "Triglycerides" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz",
   "Depression" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz",
-  "Type 2 Diabetes" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz"
+  "Type 2 Diabetes" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz",
+  "Neutrophils" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Neutrophils_METAL_combined.tsv.gz"
 )
 safe_name <- function(x) gsub("[^A-Za-z0-9]+", "_", x)
 for (trait in names(trait_paths)) {

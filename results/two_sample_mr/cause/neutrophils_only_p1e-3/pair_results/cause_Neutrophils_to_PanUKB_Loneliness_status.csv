@@ -1,0 +1,2 @@
+analysis,trait1,trait2,run_status,error,n_shared_rsids_before_allele_qc,n_shared_usable_after_allele_qc,n_passing_p_threshold,n_in_ld_panel,n_clumped
+Neutrophils_to_PanUKB_Loneliness,Neutrophils,PanUKB Loneliness,completed,,6822358,5952440,152420,150189,5106

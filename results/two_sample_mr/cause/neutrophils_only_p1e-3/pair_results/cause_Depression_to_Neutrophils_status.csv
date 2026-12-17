@@ -1,0 +1,2 @@
+analysis,trait1,trait2,run_status,error,n_shared_rsids_before_allele_qc,n_shared_usable_after_allele_qc,n_passing_p_threshold,n_in_ld_panel,n_clumped
+Depression_to_Neutrophils,Depression,Neutrophils,completed,,3879663,3437570,65564,65564,3045

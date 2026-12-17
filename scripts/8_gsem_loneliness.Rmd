@@ -24,7 +24,7 @@ library(GenomicSEM)
 
 #### Sanity Check Matrix
 ```{r sanity, include=FALSE}
-covstruc <- readRDS("/gpfs/gibbs/scratch/polimanti/ejm96/genomic_sem/LDSCoutput.rds")
+covstruc <- readRDS("/vast/palmer/pi/polimanti/ellen_m/genomic_sem/LDSCoutput.rds")
 round(covstruc$S, 3)
 covstruc$N
 dim(covstruc$S)
@@ -1545,11 +1545,12 @@ full_adjusted_sensitivity <- '
   CRP_F       =~ 1*CRP
   TG_F        =~ 1*TG
   IL6_F       =~ 1*IL6
+  ALBUMIN_F   =~ 1*ALBUMIN
   ASTHMA_F      =~ 1*ASTHMA
   T2D_F       =~ 1*T2D
 
   LONELY_F ~ ANX_F + DEP_F + PTSD_F + ADHD_F
-            + NEUT_F + CRP_F + TG_F + IL6_F + ASTHMA_F + T2D_F + 
+            + NEUT_F + CRP_F + TG_F + IL6_F + ALBUMIN_F + ASTHMA_F + T2D_F + 
              + INCOME_F + BMI_F
              
 '

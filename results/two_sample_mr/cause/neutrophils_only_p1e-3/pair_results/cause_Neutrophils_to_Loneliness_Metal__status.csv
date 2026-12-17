@@ -1,0 +1,2 @@
+analysis,trait1,trait2,run_status,error,n_shared_rsids_before_allele_qc,n_shared_usable_after_allele_qc,n_passing_p_threshold,n_in_ld_panel,n_clumped
+Neutrophils_to_Loneliness_Metal_,Neutrophils,Loneliness (Metal),completed,,4351271,3800821,141161,140041,4129

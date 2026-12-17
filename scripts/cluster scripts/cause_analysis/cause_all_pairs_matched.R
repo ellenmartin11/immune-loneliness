@@ -19,7 +19,10 @@ requested_pair <- if (length(args) == 2L) args[[2L]] else NULL
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 cache_dir <- file.path(out_dir, "build_matched_cache_v2")
 dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-normalized_cache_dir <- file.path(cache_dir, "normalized_inputs")
+normalized_cache_dir <- Sys.getenv(
+  "CAUSE_NORMALIZED_CACHE_DIR",
+  file.path(cache_dir, "normalized_inputs")
+)
 dir.create(normalized_cache_dir, recursive = TRUE, showWarnings = FALSE)
 
 P_THRESHOLD <- 1e-3
@@ -40,10 +43,11 @@ GWAS_PATHS <- c(
   "Loneliness (Metal)" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/loneliness_metal/Loneliness_PanUKB_AoU_METAL_combined.tsv.gz",
   "Triglycerides" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Triglycerides_METAL_combined.tsv.gz",
   "T2D" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/006_Type_2_Diabetes_clean.tsv.gz",
-  "Depression" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz"
+  "Depression" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean/012_Depression_PGC_clean.tsv.gz",
+  "Neutrophils" = "/gpfs/gibbs/scratch/polimanti/ejm96/metal_ldsc_pipeline/metal_ivw/Neutrophils_METAL_combined.tsv.gz"
 )
 
-CORE_TRAITS <- c("Triglycerides", "T2D", "Depression")
+CORE_TRAITS <- c("Triglycerides", "T2D", "Depression", "Neutrophils")
 LONELINESS_TRAITS <- c("AoU Loneliness", "PanUKB Loneliness", "Loneliness (Metal)")
 safe_file <- function(x) gsub("[^A-Za-z0-9]+", "_", x)
 COORDINATE_BUILDS <- c(
