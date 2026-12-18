@@ -140,6 +140,9 @@ knitr::kable(egger_summary)
 knitr::kable(q_summary)
 ```
 
+```{r save egger and q summary}
+
+```
 
 
 #### PRESSO Results 
@@ -147,126 +150,6 @@ knitr::kable(q_summary)
 
 
 
-```{r generate summary csv, eval=FALSE, include=FALSE}
-library(data.table)
-
-# Combine per-pair MR-PRESSO RDS files and label them from the source MR object.
-project_dir <- "/vast/palmer/pi/polimanti/ellen_m/immune"
-presso_dir <- file.path(project_dir, "results/two_sample_mr/presso_all_sources_5e8")
-pairs_rds <- file.path(
-  project_dir,
-  "results/two_sample_mr/bidirectional_all_sources/twosamplemr_all_pair_results.rds"
-)
-output_csv <- file.path(presso_dir, "mrpresso_all_sources_5e8_summary.csv")
-
-if (!dir.exists(presso_dir)) stop("Cannot find MR-PRESSO result folder: ", presso_dir)
-if (!file.exists(pairs_rds)) stop("Cannot find source MR results: ", pairs_rds)
-
-pair_results <- readRDS(pairs_rds)
-rds_files <- list.files(
-  presso_dir,
-  pattern = "\\.rds$",
-  full.names = TRUE
-)
-
-get_pair_key <- function(path) {
-  name <- basename(path)
-  match <- regexpr("stringent_5e8_[0-9]+", name, perl = TRUE)
-
-  if (match[[1L]] < 0L) return(NA_character_)
-  regmatches(name, match)
-}
-
-file_keys <- vapply(rds_files, get_pair_key, character(1))
-keep <- !is.na(file_keys) & file_keys %in% names(pair_results)
-
-files <- rds_files[keep]
-names(files) <- file_keys[keep]
-
-cat("RDS files found:", length(rds_files), "\n")
-cat("Stringent pair files matched:", length(files), "\n")
-cat("Unmatched RDS files:\n")
-print(basename(rds_files[!keep]))
-
-expected_keys <- grep("^stringent_5e8_", names(pair_results), value = TRUE)
-cat("Source pairs without a matched file:\n")
-print(setdiff(expected_keys, names(files)))
-
-if (!length(files)) stop("No per-pair MR-PRESSO RDS files found in: ", presso_dir)
-message("Found ", length(files), " per-pair MR-PRESSO result files.")
-
-to_p_text <- function(x) {
-  if (is.null(x) || !length(x) || is.na(x[[1L]])) return(NA_character_)
-  as.character(x[[1L]])
-}
-
-to_p_num <- function(x) {
-  # Retain a useful numeric value for flags while preserving the printed p-value
-  # separately in the CSV (including values represented as '<1e-4').
-  z <- to_p_text(x)
-  if (is.na(z)) return(NA_real_)
-  z <- sub("^\\s*<\\s*", "", z)
-  suppressWarnings(as.numeric(z))
-}
-
-one_summary <- function(path) {
-key <- get_pair_key(path)
-  if (!key %in% names(pair_results)) stop("No source MR comparison for result: ", key)
-  source_pair <- pair_results[[key]]
-  meta <- source_pair$status
-  if (is.null(meta) || !nrow(meta)) stop("Missing pair status metadata for: ", key)
-  fit <- readRDS(path)
-
-  main <- as.data.table(fit[["Main MR results"]])
-  presso <- fit[["MR-PRESSO results"]]
-  if (is.null(main) || !all(c("MR Analysis", "Causal Estimate", "Sd", "P-value") %in% names(main))) {
-    stop("Unexpected 'Main MR results' format in: ", basename(path))
-  }
-  raw <- main[`MR Analysis` == "Raw"]
-  corrected <- main[`MR Analysis` == "Outlier-corrected"]
-  global <- presso[["Global Test"]]
-  distortion <- presso[["Distortion Test"]]
-  outliers <- presso[["Outlier Test"]]
-
-  outlier_p <- if (!is.null(outliers) && "Pvalue" %in% names(outliers)) {
-    suppressWarnings(as.numeric(sub("^<\\s*", "", as.character(outliers$Pvalue))))
-  } else numeric()
-  valid_outlier_p <- outlier_p[is.finite(outlier_p)]
-  n_outliers <- if (length(valid_outlier_p)) sum(valid_outlier_p <= 0.05) else NA_integer_
-  
-    data.table(
-    pair_key = key,
-    exposure = as.character(meta$exposure[[1L]]),
-    outcome = as.character(meta$outcome[[1L]]),
-    threshold = as.character(meta$threshold[[1L]]),
-    p_threshold = as.numeric(meta$p_threshold[[1L]]),
-    n_harmonized = as.integer(meta$n_harmonized[[1L]]),
-    n_instruments_used = if (nrow(raw)) as.integer(nrow(raw)) else NA_integer_,
-    global_rss = if (!is.null(global$RSSobs)) as.numeric(global$RSSobs[[1L]]) else NA_real_,
-    global_p = to_p_text(global$Pvalue),
-    global_p_numeric = to_p_num(global$Pvalue),
-    n_outlier_snps_p_lt_0_05 = n_outliers,
-    min_outlier_test_p = if (length(valid_outlier_p)) min(valid_outlier_p) else NA_real_,
-    distortion_percent = if (!is.null(distortion$`Distortion Coefficient`)) {
-      as.numeric(distortion$`Distortion Coefficient`[[1L]])
-    } else NA_real_,
-    distortion_p = to_p_text(distortion$Pvalue),
-    distortion_p_numeric = to_p_num(distortion$Pvalue),
-    raw_ivw_b = if (nrow(raw)) as.numeric(raw$`Causal Estimate`[[1L]]) else NA_real_,
-    raw_ivw_se = if (nrow(raw)) as.numeric(raw$Sd[[1L]]) else NA_real_,
-    raw_ivw_p = if (nrow(raw)) to_p_text(raw$`P-value`) else NA_character_,
-    outlier_adjusted_ivw_b = if (nrow(corrected)) as.numeric(corrected$`Causal Estimate`[[1L]]) else NA_real_,
-    outlier_adjusted_ivw_se = if (nrow(corrected)) as.numeric(corrected$Sd[[1L]]) else NA_real_,
-    outlier_adjusted_ivw_p = if (nrow(corrected)) to_p_text(corrected$`P-value`) else NA_character_,
-    result_file = basename(path)
-  )
-}
-
-summary <- rbindlist(lapply(files, one_summary), fill = TRUE)
-setorder(summary, exposure, outcome)
-fwrite(summary, output_csv, na = "")
-message("Combined ", nrow(summary), " MR-PRESSO results: ", output_csv)
-```
 
 ```{r read in data and regenerate forest pliot, include=FALSE}
 presso <- read.csv(
@@ -1257,13 +1140,13 @@ ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/two_sample_mr/cause/cau
 ## One-SampleMR Results 
 - from AoU 
 
-```{r echo=FALSE}
+```{r eval=FALSE, include=FALSE}
 mr_results <-fread("/vast/palmer/pi/polimanti/ellen_m/immune/results/one_sample_mr/AoU_results/onesample_mr_prscs_results.tsv")
 
 head(mr_results)
 
 ```
-```{r echo=FALSE}
+```{r eval=FALSE, include=FALSE}
 
 library(dplyr)
 mr_plot_df <- bind_rows(

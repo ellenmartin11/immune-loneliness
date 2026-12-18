@@ -19,6 +19,7 @@ knitr::opts_chunk$set(echo = TRUE)
 #### Import Data and Load GenomicSEM
 ```{r read output from cluster, echo=FALSE}
 library(GenomicSEM)
+packageVersion("GenomicSEM")
 
 ```
 
@@ -997,7 +998,139 @@ write.csv(
   row.names = FALSE
 )
 ```
+## Feasibilility Analyses
+- before specifying mediation models, actually test that the directions are feasible
 
+```{r}
+library(GenomicSEM)
+
+biomarkers <- c("TG", "PLT", "NEUT", "CRP", "ALBUMIN")
+disorders  <- c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
+covariates <- c("LONELY", "INCOME", "BMI")
+
+# check every phenotype is present in the covariance structure
+needed <- c(biomarkers, disorders, covariates)
+missing_traits <- setdiff(needed, colnames(covstruc$S))
+
+if (length(missing_traits)) {
+  stop("Missing from covstruc$S: ", paste(missing_traits, collapse = ", "))
+}
+
+# Define as a single idicator latent variable.
+factor_defs <- paste(
+  sprintf("%s_F =~ 1*%s", needed, needed),
+  collapse = "\n"
+)
+
+fit_feasibility_pair <- function(biomarker, disorder) {
+  model <- paste(
+    factor_defs,
+    sprintf(
+      "%s_F ~ %s_F + LONELY_F + INCOME_F + BMI_F",
+      disorder, biomarker
+    ),
+    sep = "\n"
+  )
+
+  fit <- tryCatch(
+    GenomicSEM::usermodel(
+      covstruc,
+      estimation = "DWLS",
+      model = model,
+      std.lv = TRUE
+    ),
+    error = function(e) e
+  )
+
+  if (inherits(fit, "error")) {
+    return(list(
+      summary = data.frame(
+        biomarker = biomarker,
+        disorder = disorder,
+        estimate = NA_real_,
+        se = NA_real_,
+        p_value = NA_real_,
+        status = paste("fit failed:", conditionMessage(fit))
+      ),
+      fit = NULL
+    ))
+  }
+
+  results <- as.data.frame(fit$results)
+  path <- results[
+    results$lhs == paste0(disorder, "_F") &
+      results$op == "~" &
+      results$rhs == paste0(biomarker, "_F"),
+    ,
+    drop = FALSE
+  ]
+
+  if (nrow(path) != 1L) {
+    return(list(
+      summary = data.frame(
+        biomarker = biomarker,
+        disorder = disorder,
+        estimate = NA_real_,
+        se = NA_real_,
+        p_value = NA_real_,
+        status = "biomarker path not found in model results"
+      ),
+      fit = fit
+    ))
+  }
+
+  estimate_col <- intersect(c("Unstand_Est", "Unstandardized_Estimate"), names(path))[1]
+  se_col <- intersect(c("Unstand_SE", "SE"), names(path))[1]
+
+  data.frame(
+    biomarker = biomarker,
+    disorder = disorder,
+    estimate = suppressWarnings(as.numeric(path[[estimate_col]][1])),
+    se = suppressWarnings(as.numeric(path[[se_col]][1])),
+    p_value = suppressWarnings(as.numeric(path$p_value[1])),
+    status = "completed"
+  ) |>
+    list(summary = _, fit = fit)
+}
+
+# Run all 30 biomarker–disorder combinations.
+pairs <- expand.grid(
+  biomarker = biomarkers,
+  disorder = disorders,
+  stringsAsFactors = FALSE
+)
+
+feasibility_fits <- vector("list", nrow(pairs))
+
+for (i in seq_len(nrow(pairs))) {
+  b <- pairs$biomarker[i]
+  d <- pairs$disorder[i]
+  message("Fitting ", b, " -> ", d)
+
+  feasibility_fits[[i]] <- fit_feasibility_pair(b, d)
+}
+
+feasibility_results <- do.call(
+  rbind,
+  lapply(feasibility_fits, `[[`, "summary")
+)
+
+# Adjust across the 30 biomarker-to-disorder paths.
+feasibility_results$FDR_BH <- p.adjust(
+  feasibility_results$p_value,
+  method = "BH"
+)
+
+feasibility_results[
+  order(feasibility_results$FDR_BH),
+]
+
+setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
+
+write.csv(feasibility_results, "results/genomic_sem/feasibility_results.csv", row.names = FALSE)
+
+```
+- all associations are significant, except for platelets with PTSD, DEP, ADHD and ANX, and Albumin with Depression, PTSD, T2D and ANX. 
 
 ## Mediation Models
 ```{r loading mediation function, include=FALSE}
@@ -1008,24 +1141,66 @@ source("genomicsem_1_interactive.R")
 ```
 
 ```{r specify mediators and outcomes, include=FALSE}
-mediators <- c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
-outcomes  <- c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
-```
+# All disorders for these biomarkers
+mediation_plan <- list(
+  TG   = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"),
+  NEUT = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"),
+  CRP  = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"),
 
-```{r looping through mediators and outcomes, include=FALSE}
-library(GenomicSEM)
+  # Omit the biomarker–disorder pairs that did not pass feasibility
+  PLT     = c("ASTHMA", "T2D"),
+  ALBUMIN = c("ADHD", "ASTHMA")
+)
 
-med_fits <- list()
-for (m in mediators) {
-  for (o in outcomes) {
-    med_fits[[paste(m, o, sep = "_2_")]] <- fit_med(m, o)
+# Check the names against your covariance structure before fitting.
+requested_traits <- unique(c(
+  names(mediation_plan),
+  unlist(mediation_plan),
+  "LONELY", "INCOME", "BMI"
+))
+missing_traits <- setdiff(requested_traits, colnames(covstruc$S))
+
+if (length(missing_traits)) {
+  stop(
+    "These names are missing from covstruc$S; update mediation_plan to match: ",
+    paste(missing_traits, collapse = ", ")
+  )
+}
+
+# Fit each selected mediation model.
+mediation_fits <- list()
+
+for (mediator in names(mediation_plan)) {
+  for (outcome in mediation_plan[[mediator]]) {
+    key <- paste(mediator, outcome, sep = "_to_")
+    message("Fitting mediation: LONELY -> ", mediator, " -> ", outcome)
+
+    mediation_fits[[key]] <- fit_med(
+      mediator = mediator,
+      outcome = outcome,
+      covstruc = covstruc,
+      covariates = c("INCOME", "BMI"),
+      exposure = "LONELY",
+      estimation = "DWLS",
+      std.lv = FALSE
+    )
   }
 }
+
+
 ```
 
+
+
 ```{r show table of mediation fits, include=FALSE}
-med_tab <- collect_mediation(med_fits)
-knitr::kable(med_tab, digits = 3)
+# Summarize indirect effects, with BH-FDR correction within each outcome
+# across the mediators tested for that outcome.
+mediation_summary <- collect_mediation(mediation_fits)
+
+mediation_summary[
+  order(mediation_summary$outcome, mediation_summary$ind_p_FDR_BH),
+]
+mediation_summary
 ```
 
 
@@ -1033,16 +1208,23 @@ knitr::kable(med_tab, digits = 3)
 
 setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
 
-write.csv(med_tab, "results/genomic_sem/mediation_paths.csv", row.names = FALSE)
+write.csv(mediation_summary, "results/genomic_sem/mediation_paths.csv", row.names = FALSE)
 ```
 
 ```{r plotting indirect effects, echo=FALSE}
 library(ggplot2)
 
-med_plot_df <- med_tab
-med_plot_df$mediator <- factor(med_plot_df$mediator, levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT"))
-med_plot_df$outcome  <- factor(med_plot_df$outcome,
-                               levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"))
+med_plot_df <- mediation_summary
+
+med_plot_df$mediator <- factor(
+  med_plot_df$mediator,
+  levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
+)
+
+med_plot_df$outcome <- factor(
+  med_plot_df$outcome,
+  levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
+)
 
 p_med <- ggplot(
   med_plot_df,
@@ -1059,14 +1241,15 @@ p_med <- ggplot(
     linewidth = 0.4,
     color = "grey40"
   ) +
-  facet_wrap(~ mediator, nrow = 1) +
+  facet_wrap(~ mediator, nrow = 1, scales = "free_y", drop = TRUE) +
+  scale_y_discrete(drop = TRUE) +
   scale_shape_manual(
     values = c(`FALSE` = 1, `TRUE` = 16),
     labels = c(`FALSE` = "FDR ≥ 0.05", `TRUE` = "FDR < 0.05"),
     name = NULL
   ) +
   labs(
-    x = "Indirect effect (a x b), 95% CI",
+    x = "Indirect effect (a × b), 95% CI",
     y = NULL,
     title = "Genetic associations with Loneliness, mediated by immune biomarkers",
     subtitle = "Adjusting for income and BMI"
@@ -1111,60 +1294,301 @@ ggsave(
 ```{r attenuation plot, include=FALSE}
 # attenuation plot
 source("genomicsem_1_interactive.R")
-f_DEP <- fit_one("LONELY", outcome = "DEP")
-f_PTSD <- fit_one("LONELY", outcome = "PTSD")
-f_ANX <- fit_one("LONELY", outcome = "ANX")
-f_ADHD <- fit_one("LONELY", outcome = "ADHD")
-f_ASTHMA <- fit_one("LONELY", outcome = "ASTHMA")
-f_T2D <- fit_one("LONELY", outcome = "T2D")
+med_tab <- mediation_summary       # PanUKB loneliness
+library(ggplot2)
 
-mk_base <- function(f, outcome) {
-  data.frame(trait = outcome,
-             Unstand_Est = as.numeric(f$path$Unstand_Est),
-             Unstand_SE = as.numeric(f$path$Unstand_SE))
+exposure_name <- "LONELY"       # PanUKB
+# exposure_name <- "LONELY_AOU" # AoU
+
+mediation_fits_plot <- list()
+
+for (mediator in names(mediation_plan)) {
+  for (outcome in mediation_plan[[mediator]]) {
+    key <- paste(mediator, outcome, sep = "_to_")
+
+    mediation_fits_plot[[key]] <- fit_med(
+      mediator = mediator,
+      outcome = outcome,
+      covstruc = covstruc,
+      covariates = c("INCOME", "BMI"),
+      exposure = exposure_name,
+      estimation = "DWLS",
+      std.lv = FALSE
+    )
+  }
 }
 
-```
+med_tab <- collect_mediation(mediation_fits_plot)
 
-```{r merging mediation results, include=FALSE}
-# merge individual estimates with mediation
-base6 <- rbind(mk_base(f_DEP, "DEP"), mk_base(f_PTSD, "PTSD"),
-               mk_base(f_ANX, "ANX"), mk_base(f_ADHD, "ADHD"),
-               mk_base(f_ASTHMA, "ASTHMA"), mk_base(f_T2D, "T2D"))
+# Fit the baseline models using the same loneliness exposure.
+disease_traits <- c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
 
-att_df <- merge(base6[, c("trait", "Unstand_Est", "Unstand_SE")],
-                med_tab[, c("mediator", "outcome", "direct_est", "direct_se")],
-                by.x = "trait", by.y = "outcome")
+base_fits <- setNames(
+  lapply(disease_traits, function(trait) {
+    fit_one(
+      p = trait,
+      covstruc = covstruc,
+      outcome = exposure_name,
+      covariates = c("INCOME", "BMI"),
+      estimation = "DWLS",
+      std.lv = FALSE
+    )
+  }),
+  disease_traits
+)
 
+# Extract baseline path estimate and SE from each fit_one() result.
+mk_base <- function(fit, trait) {
+  path <- as.data.frame(fit$path)
+
+  est_col <- intersect(
+    c("Unstand_Est", "Unstandardized_Estimate"),
+    names(path)
+  )[1]
+  se_col <- intersect(c("Unstand_SE", "SE"), names(path))[1]
+
+  if (nrow(path) != 1L || is.na(est_col) || is.na(se_col)) {
+    stop(
+      "Could not extract one estimate and SE for ", trait,
+      ". Inspect base_fits[['", trait, "']]$path."
+    )
+  }
+
+  data.frame(
+    trait = trait,
+    Unstand_Est = suppressWarnings(as.numeric(path[[est_col]][1])),
+    Unstand_SE = suppressWarnings(as.numeric(path[[se_col]][1]))
+  )
+}
+
+base6 <- do.call(
+  rbind,
+  Map(mk_base, base_fits, names(base_fits))
+)
+
+# Keep only the mediator–outcome combinations in the feasibility plan.
+keep_pair <- mapply(
+  function(mediator, outcome) {
+    outcome %in% mediation_plan[[mediator]]
+  },
+  med_tab$mediator,
+  med_tab$outcome
+)
+med_tab <- med_tab[keep_pair, ]
+
+# Match baseline associations to each tested mediation outcome.
+att_df <- merge(
+  base6[, c("trait", "Unstand_Est", "Unstand_SE")],
+  med_tab[, c("mediator", "outcome", "direct_est", "direct_se")],
+  by.x = "trait",
+  by.y = "outcome"
+)
+
+# baseline and biomarker-adjusted estimates into plotting format.
 att_long <- rbind(
-  data.frame(mediator = att_df$mediator, outcome = att_df$trait,
-             est = att_df$Unstand_Est, se = att_df$Unstand_SE,
-             model = "No biomarker adjustment"),
-  data.frame(mediator = att_df$mediator, outcome = att_df$trait,
-             est = att_df$direct_est, se = att_df$direct_se,
-             model = "Adjusted for biomarker"))
+  data.frame(
+    mediator = att_df$mediator,
+    outcome = att_df$trait,
+    est = att_df$Unstand_Est,
+    se = att_df$Unstand_SE,
+    model = "No biomarker adjustment"
+  ),
+  data.frame(
+    mediator = att_df$mediator,
+    outcome = att_df$trait,
+    est = att_df$direct_est,
+    se = att_df$direct_se,
+    model = "Adjusted for biomarker"
+  )
+)
 
-att_long$outcome <- factor(att_long$outcome,
-                           levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D"))
-att_long$mediator <- factor(att_long$mediator, levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT"))
+att_long <- att_long[
+  is.finite(att_long$est) & is.finite(att_long$se),
+]
+
+att_long$outcome <- factor(
+  att_long$outcome,
+  levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
+)
+att_long$mediator <- factor(
+  att_long$mediator,
+  levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
+)
+
+
+
 ```
 
-```{r plotting attenuation, echo=FALSE}
-p_att <- ggplot(att_long, aes(x = est, y = outcome, color = model)) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "grey55") +
-  geom_pointrange(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se),
-                  position = position_dodge(width = 0.5), linewidth = 0.4) +
-  facet_wrap(~ mediator, nrow = 1) +
-  scale_color_manual(values = c("red", "black"), name = NULL) +
-  labs(x = "Unstandardized direct effect of loneliness, 95% CI", y = NULL) +
+```{r plotting mediation results, include=FALSE}
+p_att <- ggplot(
+  att_long,
+  aes(x = est, y = outcome, colour = model)
+) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55") +
+  geom_pointrange(
+    aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se),
+    orientation = "y",
+    position = position_dodge(width = 0.55)
+  ) +
+  facet_wrap(~ mediator, nrow = 1, scales = "free_y", drop = TRUE) +
+  scale_colour_manual(
+    values = c(
+      "No biomarker adjustment" = "black",
+      "Adjusted for biomarker" = "red"
+    ),
+    name = NULL
+  ) +
+  scale_y_discrete(drop = TRUE) +
+  labs(
+    x = "Association with loneliness, estimate and approximate 95% CI",
+    y = NULL,
+    colour = NULL,
+    title = paste(
+      "Loneliness associations before and after biomarker adjustment:",
+      if (exposure_name == "LONELY_AOU") "AoU" else "PanUKB"
+    ),
+    subtitle = "Adjusting for income and BMI"
+  ) +
   theme_bw(base_size = 11) +
-  theme(text = element_text(family = "Liberation Sans"),
-        legend.position = "top")
+  theme(
+    legend.position = "top",
+    strip.background = element_rect(fill = "grey92")
+  )
 
 p_att
 ```
-- As we saw in the observational models, we don't see a significant attenuation effect
-- So while an indirect effect of triglycerides exists on Depression and T2D, it does not contribute meaningfully to the main effect
+```{r}
+library(ggplot2)
+
+# Fit  total-effect model for each disorder, with no biomarker included.
+fit_total_effect <- function(outcome, exposure, covstruc) {
+  model <- sprintf(
+    "%s ~ %s + INCOME + BMI",
+    outcome, exposure
+  )
+
+  fit <- GenomicSEM::usermodel(
+    covstruc,
+    estimation = "DWLS",
+    model = model,
+    std.lv = FALSE
+  )
+
+  res <- as.data.frame(fit$results)
+  path <- res[
+    res$lhs == outcome & res$op == "~" & res$rhs == exposure,
+    ,
+    drop = FALSE
+  ]
+
+  est_col <- intersect(
+    c("Unstand_Est", "Unstandardized_Estimate"),
+    names(path)
+  )[1]
+  se_col <- intersect(c("Unstand_SE", "SE"), names(path))[1]
+
+  if (nrow(path) != 1L || is.na(est_col) || is.na(se_col)) {
+    stop("Could not extract the total-effect path for ", outcome)
+  }
+
+  data.frame(
+    outcome = outcome,
+    total_est = as.numeric(path[[est_col]][1]),
+    total_se = as.numeric(path[[se_col]][1])
+  )
+}
+
+exposure_name <- "LONELY"       # PanUKB
+# exposure_name <- "LONELY_AOU" # AoU
+
+outcomes_to_fit <- unique(as.character(med_tab$outcome))
+
+total_effects <- do.call(
+  rbind,
+  lapply(outcomes_to_fit, fit_total_effect,
+         exposure = exposure_name,
+         covstruc = covstruc)
+)
+
+# Pair each total effect with its biomarker-adjusted direct effect.
+att_df <- merge(
+  total_effects,
+  med_tab[, c("mediator", "outcome", "direct_est", "direct_se")],
+  by = "outcome"
+)
+
+# Difference between the total and direct estimates.
+# Positive/negative direction depends on the signs of the estimates.
+att_df$attenuation <- att_df$total_est - att_df$direct_est
+
+att_long <- rbind(
+  data.frame(
+    mediator = att_df$mediator,
+    outcome = att_df$outcome,
+    estimate = att_df$total_est,
+    se = att_df$total_se,
+    model = "No biomarker adjustment"
+  ),
+  data.frame(
+    mediator = att_df$mediator,
+    outcome = att_df$outcome,
+    estimate = att_df$direct_est,
+    se = att_df$direct_se,
+    model = "Adjusted for biomarker"
+  )
+)
+
+att_long <- att_long[
+  is.finite(att_long$estimate) & is.finite(att_long$se),
+]
+
+att_long$outcome <- factor(
+  att_long$outcome,
+  levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
+)
+att_long$mediator <- factor(
+  att_long$mediator,
+  levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
+)
+
+p_att <- ggplot(
+  att_long,
+  aes(x = estimate, y = outcome, colour = model)
+) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55") +
+  geom_pointrange(
+    aes(
+      xmin = estimate - 1.96 * se,
+      xmax = estimate + 1.96 * se
+    ),
+    orientation = "y",
+    position = position_dodge(width = 0.55)
+  ) +
+  facet_wrap(~ mediator, nrow = 1, scales = "free_y", drop = TRUE) +
+  scale_y_discrete(drop = TRUE) +
+  scale_colour_manual(
+    values = c(
+      "No biomarker adjustment" = "black",
+      "Adjusted for biomarker" = "red"
+    ),
+    name = NULL
+  ) +
+  labs(
+    x = "Association of loneliness with disorder, estimate and approximate 95% CI",
+    y = NULL,
+    title = "Attenuation of loneliness–disorder associations",
+    subtitle = "Comparing total effects with biomarker-adjusted direct effects; adjusted for income and BMI"
+  ) +
+  theme_bw(base_size = 11) +
+  theme(
+    legend.position = "top",
+    strip.background = element_rect(fill = "grey92")
+  )
+
+p_att
+```
+
+- We see no significant attenuation. 
 
 ```{r saving attentuation, include=FALSE}
 setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
@@ -1716,62 +2140,90 @@ write.csv(
 ```{r replicate mediation with AoU, include=FALSE}
 source("genomicsem_2_mediation.R")
 
-med_fits_aou <- list()
-for (m in mediators) {
-  for (o in outcomes) {
-    med_fits_aou[[paste(m, o, sep = "_2_")]] <- fit_med(m, o, exposure = "LONELY_AOU")
+# Confirm the AoU loneliness phenotype is in the covariance structure.
+if (!"LONELY_AOU" %in% colnames(covstruc$S)) {
+  stop("LONELY_AOU is missing from covstruc$S")
+}
+
+# Fit the same 22 mediator–outcome combinations using AoU loneliness.
+mediation_fits_aou <- list()
+
+for (mediator in names(mediation_plan)) {
+  for (outcome in mediation_plan[[mediator]]) {
+    key <- paste(mediator, outcome, sep = "_to_")
+    message("Fitting AoU mediation: LONELY_AOU -> ", mediator, " -> ", outcome)
+
+    mediation_fits_aou[[key]] <- fit_med(
+      mediator = mediator,
+      outcome = outcome,
+      covstruc = covstruc,
+      covariates = c("INCOME", "BMI"),
+      exposure = "LONELY_AOU",
+      estimation = "DWLS",
+      std.lv = FALSE
+    )
   }
 }
-```
 
-```{r saving AoU mediation, include=FALSE}
-med_tab_aou <- collect_mediation(med_fits_aou)
-knitr::kable(med_tab_aou, digits = 3)
+mediation_summary_aou <- collect_mediation(mediation_fits_aou)
 
-setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
-write.csv(med_tab_aou, "results/genomic_sem/mediation_paths_aou.csv", row.names = FALSE)
-```
-
-```{r plot mediation AoU, echo=FALSE}
-med_plot_df_aou <- med_tab_aou
-
-med_plot_df_aou$mediator <- factor(
-  med_plot_df_aou$mediator,
+# Plot AoU indirect effects; each facet shows only its tested outcomes.
+med_plot_aou <- mediation_summary_aou
+med_plot_aou$mediator <- factor(
+  med_plot_aou$mediator,
   levels = c("TG", "NEUT", "CRP", "ALBUMIN", "PLT")
 )
-
-med_plot_df_aou$outcome <- factor(
-  med_plot_df_aou$outcome,
-  levels = c("T2D", "ASTHMA", "ADHD", "ANX", "PTSD", "DEP")
+med_plot_aou$outcome <- factor(
+  med_plot_aou$outcome,
+  levels = c("DEP", "PTSD", "ANX", "ADHD", "ASTHMA", "T2D")
 )
 
-p_med_sensitivity <- ggplot(med_plot_df_aou, aes(x = ind_est, y = outcome,
-                                 shape = ind_p_FDR_BH < 0.05)) +
+p_med_aou <- ggplot(med_plot_aou, aes(x = ind_est, y = outcome)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey55") +
-  geom_pointrange(aes(xmin = ind_est - 1.96 * ind_se,
-                      xmax = ind_est + 1.96 * ind_se),
-                  linewidth = 0.4, color = "black") +
-  facet_wrap(~ mediator, nrow = 1) +
-  scale_y_discrete(limits = rev) +
+  geom_pointrange(
+    aes(
+      xmin = ind_est - 1.96 * ind_se,
+      xmax = ind_est + 1.96 * ind_se,
+      shape = ind_p_FDR_BH < 0.05
+    ),
+    orientation = "y",
+    linewidth = 0.4,
+    color = "grey40"
+  ) +
+  facet_wrap(~ mediator, nrow = 1, scales = "free_y", drop = TRUE) +
+  scale_y_discrete(drop = TRUE) +
   scale_shape_manual(
     values = c(`FALSE` = 1, `TRUE` = 16),
-    labels = c("FDR ≥ 0.05", "FDR < 0.05"),
+    labels = c(`FALSE` = "FDR ≥ 0.05", `TRUE` = "FDR < 0.05"),
     name = NULL
   ) +
-  labs(x = "Indirect effect (a x b), 95% CI", y = NULL,
-       title = "Genetic associations with Loneliness (AoU), mediated by immune biomarkers",
-       subtitle = "Adjusting for income and BMI") +
+  labs(
+    x = "Indirect effect (a × b), 95% CI",
+    y = NULL,
+    title = "Genetic associations with AoU Loneliness, mediated by immune biomarkers",
+    subtitle = "Adjusting for income and BMI"
+  ) +
   theme_bw(base_size = 11) +
-  theme(text = element_text(family = "Liberation Sans"),
-        legend.position = "top",
-        strip.background = element_rect(fill = "grey92"))
+  theme(
+    text = element_text(family = "Liberation Sans"),
+    legend.position = "top",
+    strip.background = element_rect(fill = "grey92")
+  )
 
-p_med_sensitivity
+p_med_aou
 ```
+- for AoU, only triglycerides had a significant indirect effect of loneliness on depression
+
+```{r saving AoU mediation, include=FALSE}
+
+setwd("/vast/palmer/pi/polimanti/ellen_m/immune/")
+write.csv(mediation_summary_aou, "results/genomic_sem/mediation_paths_aou.csv", row.names = FALSE)
+```
+
 
 ```{r save aou indirect plot, eval=FALSE, include=FALSE}
 ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/genomic_sem/aou_mediation.png",
-       p_med_sensitivity,
+       p_med_aou,
        height = 6,
        width = 10
 )
@@ -1779,157 +2231,6 @@ ggsave("/vast/palmer/pi/polimanti/ellen_m/immune/results/genomic_sem/aou_mediati
 
 - none of the mediations were significant at FDR (though T2D shows a trend for triglycerides and interleukin 6, and ADHD for triglycerides)
 - probably a power-related thing
-
-### Dual-Mediation Model 
-- Linking Depression -> T2D via loneliness and triglycerides
-
-```{r Dual Mediation, echo=FALSE}
-model_dm <- paste(
-  "TG ~ a1*DEP + INCOME + BMI",
-  "LONELY ~ a2*DEP + INCOME + BMI",
-  "T2D ~ b1*TG + b2*LONELY + c*DEP + INCOME + BMI",
-  "TG ~~ LONELY",
-  "ind_TG := a1*b1",
-  "ind_LONELY := a2*b2",
-  "ind_total := a1*b1 + a2*b2",
-  sep = "
-")
-
-um_dm <- usermodel(covstruc, estimation = "DWLS", model = model_dm)
-
-res_dm <- um_dm$results
-
-knitr::kable(res_dm[res_dm$op == "~", ], digits = 3)
-```
-
-```{r print indirect effect, echo=FALSE}
-knitr::kable(res_dm[res_dm$op == ":=", c("lhs", "Unstand_Est", "Unstand_SE", "p_value")],
-             digits = 3)
-```
-
-#### Neuroticism, Loneliness and Immune Biomarkers
-
-```{r Neuroticism, include=FALSE}
-# setting these to latent factors so GenomicSEM works 
-psych_adjusted_neur <- '
-  ANX_F      =~ 1*ANX
-  DEP_F      =~ 1*DEP
-  PTSD_F     =~ 1*PTSD
-  ADHD_F     =~ 1*ADHD
-  BIP_F      =~ 1*BIP
-  ANOREXIA_F =~ 1*ANOREXIA
-  OCD_F      =~ 1*OCD
-  SCZ_F      =~ 1*SCZ
-  INCOME_F   =~ 1*INCOME
-  BMI_F      =~ 1*BMI
-  NEUROT_F   =~ 1*NEUROT
-  LONELY_F   =~ 1*LONELY
-
-  NEUROT_F ~ ANX_F + DEP_F + PTSD_F + ADHD_F + BIP_F +
-             ANOREXIA_F + OCD_F + SCZ_F + INCOME_F + BMI_F + LONELY_F
-             
-'
-
-# fit model
-fit_psych_adjusted_neur <- GenomicSEM::usermodel(
-  covstruc,
-  estimation = "DWLS",
-  model = psych_adjusted_neur,
-  std.lv = TRUE
-)
-
-fit_psych_adjusted_neur
-```
-
-- neuroticism associated with anxiety, depression, PTSD, income and loneliness
-
-```{r adjut neuroticism, include=FALSE}
-biomarker_adjusted_neur <- '
-  LYMPH_F     =~ 1*LYMPH
-  BASO_F      =~ 1*BASO
-  EOS_F       =~ 1*EOS
-  MONO_F      =~ 1*MONO
-  NEUT_F      =~ 1*NEUT
-  WBC_F       =~ 1*WBC
-  PLT_F       =~ 1*PLT
-  ALBUMIN_F   =~ 1*ALBUMIN
-  CRP_F       =~ 1*CRP
-  TG_F        =~ 1*TG
-  IL6_F       =~ 1*IL6
-  TNF_F       =~ 1*TNF
-  INCOME_F    =~ 1*INCOME
-  BMI_F       =~ 1*BMI
-  LONELY_F    =~ 1*LONELY_AOU
-  NEUROT_F    =~ 1*NEUROT
-
-  NEUROT_F ~ LYMPH_F + BASO_F + EOS_F + MONO_F + NEUT_F + WBC_F 
-            + PLT_F + ALBUMIN_F + CRP_F + TG_F + + IL6_F + TNF_F + INCOME_F + BMI_F + LONELY_F
-             
-'
-
-# fit model
-fit_biomarker_adjusted_neur <- GenomicSEM::usermodel(
-  covstruc,
-  estimation = "DWLS",
-  model = biomarker_adjusted_neur,
-  std.lv = TRUE
-)
-
-fit_biomarker_adjusted_neur
-```
-- neuroticism associated with neutrophils, income and loneliness only 
-
-```{r immune conditions neuroticism, include=FALSE}
-immune_adjusted_neur <- '
-  ALL_RHINITIS_F     =~ 1*ALL_RHINITIS
-  ASTHMA_F      =~ 1*ASTHMA
-  ATOPIC_DERMA_F       =~ 1*ATOPIC_DERMA
-  CROHN_F      =~ 1*CROHN
-  UC_F      =~ 1*UC
-  RA_F       =~ 1*RA
-  T2D_F       =~ 1*T2D
-  INCOME_F    =~ 1*INCOME
-  BMI_F       =~ 1*BMI
-  LONELY_F    =~ 1*LONELY_AOU
-  NEUROT_F    =~ 1*NEUROT
-
-  NEUROT_F ~ ALL_RHINITIS_F + ASTHMA_F + ATOPIC_DERMA_F + CROHN_F + UC_F + RA_F 
-            + T2D_F + INCOME_F + BMI_F + LONELY_F
-             
-'
-
-# fit model
-fit_immune_adjusted_neur <- GenomicSEM::usermodel(
-  covstruc,
-  estimation = "DWLS",
-  model = immune_adjusted_neur,
-  std.lv = TRUE
-)
-
-fit_immune_adjusted_neur
-```
-- neuroticism associated with asthma, T2D, income and loneliness only 
-
-
-#### Specific Mediation Model
-- T2D -> Triglycerides -> Loneliness
-- actually this ends up being the exact same estimate as Loneliness -> Triglycerides -> T2D (mathematically)
-
-
-```{r echo=FALSE}
-model_mr <- paste(
-  "LONELY ~ a*T2D + c*TG + INCOME + BMI",
-  "TG ~ b*T2D + INCOME + BMI",
-  "ind := b*c",
-  sep = "
-")
-
-mr_mediation_model <- usermodel(covstruc, estimation = "DWLS", model = model_mr)
-
-results_mr_mediation_model <- mr_mediation_model$results
-
-knitr::kable(results_mr_mediation_model[results_mr_mediation_model$op == "~", ], digits = 3)
-```
 
 #### Figuring out what causes platelets n.s.
 

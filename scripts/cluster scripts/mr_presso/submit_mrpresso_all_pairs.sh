@@ -4,7 +4,7 @@
 # Resubmitting is safe: it skips pairs with an existing result RDS.
 #SBATCH --partition=day
 #SBATCH --job-name=mr_presso_all
-#SBATCH --array=1-24%4
+#SBATCH --array=18,19,20,21,22,23,24,25,27,28,29,31,32,34%4
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -29,6 +29,8 @@ export MR_PAIRS_RDS="${MR_PAIRS_RDS:-${PROJECT_DIR}/results/two_sample_mr/bidire
 
 TASK_ID="${SLURM_ARRAY_TASK_ID:?Submit this script as a Slurm array job}"
 PAIR_NAME="stringent_5e8_${TASK_ID}"
+
+export MRPRESSO_RESULTS_DIR="${PROJECT_DIR}/results/two_sample_mr/presso_all_sources_5e8_recomputed"
 
 cd "${PROJECT_DIR}"
 echo "Pair: ${PAIR_NAME}"
