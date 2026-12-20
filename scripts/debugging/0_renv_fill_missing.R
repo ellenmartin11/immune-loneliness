@@ -5,7 +5,7 @@
 ### the R module's site/recommended library) into the project's renv R-4.4
 ### library, so the lockfile can pin the full dependency closure.
 ###
-### Run from a directory OUTSIDE the immune project (e.g. your home dir),
+### Run from a directory OUTSIDE the immune project (e.g. the home dir),
 ### under R/4.4.1, so renv does not activate and find.package() can see the
 ### module libraries:
 ###

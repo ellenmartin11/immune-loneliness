@@ -17,12 +17,13 @@ PANUKB_NEFF <- 243335
 AOU_N <- 171869
 N_METAL_APPROX <- PANUKB_NEFF + AOU_N
 
+# check that cache exsits 
 if (!dir.exists(cause_cache_dir)) {
   stop("Cannot find the mapped CAUSE cache folder: ", cause_cache_dir,
        "\nSet cause_cache_dir to the build_matched_cache_v2/normalized_inputs folder.")
 }
 
-# Reuse the latest mapped cache produced from the METAL loneliness input.
+# Reuse the latest mapped cache produced from the METAL loneliness input
 cache_files <- list.files(
   cause_cache_dir,
   pattern = "^Loneliness_Metal_.*\\.rds$",
@@ -54,7 +55,7 @@ x[, `:=`(
   SE = suppressWarnings(as.numeric(SE))
 )]
 
-# The mapped cache must contain rsIDs; coordinate IDs are not valid LDSC SNP keys.
+# Cache needs to contain rsIDs, not chromosome:pos.
 x <- x[
   !is.na(SNP) & grepl("^rs[0-9]+$", SNP, ignore.case = TRUE) &
     A1 %chin% c("A", "C", "G", "T") &
@@ -63,7 +64,7 @@ x <- x[
 ]
 x[, SNP := sub("^RS", "rs", SNP, ignore.case = TRUE)]
 
-# Keep only unique variants so each rsID contributes once.
+# Keep only unique variants so each rsID contributes once
 duplicate_ids <- x[, .N, by = SNP][N > 1L, SNP]
 if (length(duplicate_ids)) {
   message("Removing all rows for ", length(duplicate_ids), " duplicated rsIDs.")
@@ -72,9 +73,9 @@ if (length(duplicate_ids)) {
 if (!nrow(x)) stop("No valid mapped variants remain.")
 
 # BETA is oriented to A1 in the METAL output, so Z keeps the same sign.
-# This local LDSC munge_sumstats.py also requires P, so derive a two-sided
-# normal-approximation P-value from Z and avoid exact zeros from underflow.
-# We only need either Beta or Z, so only report Z in output. 
+# This local LDSC munge_sumstats.py also requires P, which we can derive from Z
+# BUT we only need either Beta or Z, so only report Z in output. 
+
 x[, Z := BETA / SE]
 x[, P := 2 * stats::pnorm(-abs(Z))]
 x[, P := pmax(P, .Machine$double.xmin)]

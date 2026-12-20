@@ -2,10 +2,6 @@
 
 This folder contains the self-contained scripts for combining the specified METAL traits, preparing Primary and combined traits for LDSC, and estimating each trait’s genetic correlation with `Loneliness isolation PanUKB`.
 
-Copy the folder to:
-
-`/gpfs/gibbs/project/polimanti/ejm96/immune/scripts/cluster scripts/metal_ldsc_pipeline/`
-
 The pipeline uses raw sumstats for METAL. PanUKB METAL inputs are lifted from GRCh37 to GRCh38 before combining with FinnGen. Primary traits follow the existing LDSC path and may reuse exact-name pre-munged files from this folder’s `already_munged.csv`.
 
 ## Run order

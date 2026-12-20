@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Deep QC of PRIMARY cleaned summary statistics before LDSC munging. 
+# Deep QC of PRIMARY cleaned summary statistics before LDSC munging. It provides a text document with flags for sumstats that may be problematic (inaccurate N's, inconsistent sign direction, unsure build)
 # Run this after SLURM submit_primary_clean_v2.sh (and if needed, submit_missing_traits.sh)
 # Reads clean_manifest.tsv (phenotype, source, input_path, clean_path) and
 # produces a per-phenotype diagnostics table + flagged issues.
@@ -8,7 +8,7 @@
 # checks that z-score = BETA/SE when present
 # checks p-values
 # checks coordinates/build
-# checks sample sizes against reported sample in sumstats spreadsheet
+# checks sample sizes against reported saemple in sumstats spreadsheet
 
 suppressPackageStartupMessages(library(data.table))
 suppressPackageStartupMessages(library(dplyr))
@@ -20,7 +20,7 @@ out_prefix    <- "/vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/prima
 manifest <- fread(manifest_path)
 ACGT <- c("A", "C", "G", "T")
 
-# GRCh37 chromosome lengths (Mb-ish resolution is enough for build checks)
+# GRCh37 chromosome lengths (Mb-ish resolution is fine for checking build)
 grch37_len <- c(249250621, 243199373, 198022430, 190214555, 181538259,
                 170805979, 159345973, 145138636, 138394717, 133797422,
                 135086622, 133275309, 114364328, 107043718, 102531392,

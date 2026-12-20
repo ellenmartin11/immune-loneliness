@@ -6,10 +6,7 @@ Written By: Ellen Martin (e.martin@yale.edu)
 ### File Structure and Directories:
 - AoU: contains scripts and documentation relevant to AoU processing **needs updating** 
 - cluster scripts: contain scripts specifically for submission to Yale's SLURM cluster
-    - `finngen_cluster_scripts`: scripts for cleaning and running LDSC on R12 FinnGen traits (not used for main project)
-    - `already_munged_ldsc`: scripts for running LDSC on already munged traits (used as sanity check and expected genetic correlations)
-    - `generic_ldsc_cluster`: scripts for cleaning sumstats from various sources and running LDSC against loneliness exposure (buggy - haven't fixed)
-    - `metal_ldsc_pipeline`: scripts for preparing traits for METAL, cleaning sumstats, and combining for LDSC analysis
+    - `metal_ldsc_pipeline/v2`: scripts for preparing traits for METAL, cleaning sumstats, and combining for LDSC analysis
     - `twosamplemr_all_sources`: scripts for running two sample mr at stringent (genome-wide) and relaxed (5e-6) isntrument thresholds, bidirectionally for trait pairs showing evidence of indirect effects from mediation analyses. This also runs leave-one-out, Cochran's Q and Egger Intercept.
     - `mr_presso`: runs PRESSO outlier sensitivity analyses for all pairs
     - `mrlap`: MR-lap analyses for all pairs
@@ -23,10 +20,10 @@ Written By: Ellen Martin (e.martin@yale.edu)
 
 ### Analytic Pipeline:
 0) First, run `0_init.R` to initialize the R environment after activating the `immune.Rproj`
-1a) then run SLURM jobs to clean population-level summary statistics from the GWAS_sumstats_sources google sheet
-1b) Simultaneously (if you want) run METAL to combine biomarker measures (e.g., monocytes PanUKB + monocytes FinnGen)
-2a) check quality of SLURM cleaning using `2_check_sumstats_deep.R`, which should return which sumstats need double-checking, and which are good to go!
-2b) Check quality of METAL analysis and readiness for LDSC
+1a) then run SLURM jobs to clean population-level summary statistics from the GWAS_sumstats_sources google sheet - `submit_primary_clean_v2.sh`
+1b) Simultaneously (if you want) run METAL to combine biomarker measures (e.g., monocytes PanUKB + monocytes FinnGen) - `submit_metal_ivw.sh`
+2a) check quality of SLURM cleaning using `2_check_sumstats_deep.R`, which should return which sumstats need double-checking, and which are good to go 
+2b) Check quality of METAL analysis and readiness for LDSC 
 3) build munge manifest once sumstats look good (gets correct Ns) - for both METAL and PRIMARY traits (`3_build_munge_manifest.R`)
 4) Munge all traits (in `metal_ldsc_pipeline/munging/submit_munge.sh`)
 5) Diagnose any munge errors (`4_diag_munge.R`) and get qc munge logs (`5_qc_mung_logs.R`)
@@ -55,6 +52,7 @@ Written By: Ellen Martin (e.martin@yale.edu)
 - `0_basophils_rg_sanity.R` is used to check the genetic correlation between PanUKB and FinnGen basophil count (measured differently) to assess suitability of METAL
 - `01_preprocess_sumstats.R` is another sanity check used to get the column names in the different datasets, which then informs the way the batch/generic cleaning script works
 - `0_combine_pesso.R` is a script used to combine the results from MR PRESSO analyses, run through the terminal. The data being combined are in `results/two_sample_mr/presso`
+- `immune/scripts/debugging`: a few debugging scripts
 
 
 ### Script Info

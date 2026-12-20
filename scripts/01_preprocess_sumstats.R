@@ -1,5 +1,6 @@
-# 1_preprocess_sumstats.R is used to check the formatting of downloaded summary statisics, which is used to design the SLURM batch cleaning scripts
+# 01_preprocess_sumstats.R is used to check the formatting of downloaded summary statisics, which is used to design the SLURM batch cleaning scripts
 # Part of sanity process, but does not actually need to be run for analyses to work. A lot of this is just useful for debugging wehn the batch cleaning goes wrong for specific sumstats. 
+# Mainly involves checking column names and SNP formatting, and checking UKB-PPP
 
 # Author: Ellen Martin
 

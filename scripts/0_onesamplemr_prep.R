@@ -1,9 +1,9 @@
 ### 0_OneSampleMR Prep
 
-# saves instruments from 5e-8 threshold MR for generating PRS in AoU 
-# run it once for 5e-8 instrument threshold
-# change cache to 5e-6 cache for relaxed threshold 
-# shouldn't need to be run again. 
+# This script saves the instruments and prepares for AoU OneSampleMR
+# Should be run once for 5e-8 instrument threshold
+# Can specify cache to 5e-6 cache for relaxed threshold 
+# Should't need to be run again 
 
 library(data.table)
 

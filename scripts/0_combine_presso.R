@@ -1,7 +1,7 @@
 # 0_combine_presso.R
 
-# Usage: This script takes the output .rds objects from the cluster job (submit_mrpresso.sh) for the 12 comparison pairs. 
-# Results are combined into csv showing outlier-corrected MR estimate, distortion test results and outlier test results. 
+# Usage: This script takes the output .rds objects from the cluster job (submit_mrpresso.sh) for the pairs, as well as the output from the recomputed presso, checking for duplicaetes 
+# Results are combined into csv showing outlier-corrected MR estimate, distortion test results and outlier test results, which is then read in the main MR metal RMD. 
 
 
 library(data.table)

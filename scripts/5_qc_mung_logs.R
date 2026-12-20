@@ -4,7 +4,7 @@
 # Parses the Metadata block of each munged/<trait>.log into one row per trait:
 #   SNPs read, SNPs remaining after filtering, median Z, mean chi^2, lambda GC,
 #   max chi^2, genome-wide significant SNPs.
-# Use it to spot low-polygenic traits before running LDSR.
+# Used to spot low-polygenic traits before running LDSR, and also to generate supplementary munging qc data. 
 #
 # Usage (on the cluster):
 #   Rscript qc_munge_logs.R                       # MUNGED_DIR env or "munged"

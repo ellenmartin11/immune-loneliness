@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 4_diag_munge.R — inspect columns of traits whose munging failed
+# 4_diag_munge.R — inspect columns of traits whose munging failed - specifically Tyrosine, but we're excluding this for analyses anyway.
 # Usage: Rscript diag_munge_fails.R [clean_dir] [n_rows]
 # Default clean_dir: /vast/palmer/scratch/polimanti/ejm96/metal_ldsc_pipeline/primary_clean
 

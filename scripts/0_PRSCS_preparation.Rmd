@@ -47,6 +47,8 @@ fwrite(
 )
 ```
 ### Define and Verify Reference Paths 
+- we are using the 1000g as a proxy for AoU
+- shouldn't be an issue but in AoU check retention
 
 ```{r include=FALSE}
 # PRS-CS LD reference panel
